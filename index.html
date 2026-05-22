@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>龚滩·乌江崖镇度假管家</title>
+<style>
+  :root {
+    --green: #2d6a4f;
+    --green-light: #40916c;
+    --green-pale: #d8f3dc;
+    --orange: #e07b39;
+    --orange-light: #f4a261;
+    --cream: #fdf6ec;
+    --white: #ffffff;
+    --gray: #888;
+    --text: #2c2c2c;
+    --text2: #555;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    background: #f0ebe3;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  /* Phone shell */
+  .phone-shell {
+    width: 390px;
+    min-height: 100vh;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* ========== STATUS BAR ========== */
+  .status-bar {
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    padding: 8px 20px 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  /* ========== TOP NAV ========== */
+  .top-nav {
+    background: var(--green);
+    padding: 10px 16px 14px;
+    position: sticky;
+    top: 32px;
+    z-index: 99;
+  }
+  .top-nav-title {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .search-bar {
+    background: rgba(255,255,255,0.92);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    position: relative;
+    z-index: 50;
+  }
+  .search-bar .icon { font-size: 16px; flex-shrink: 0; }
+  .search-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    outline: none;
+    color: #333;
+    padding: 9px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  .search-bar input::placeholder { color: #999; }
+  .search-bar .clear-btn {
+    display: none;
+    background: #ddd;
+    border: none;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    color: #fff;
+    cursor: pointer;
+    line-height: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  /* ===== 搜索结果面板 ===== */
+  .search-panel {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    background: #fff;
+    flex-direction: column;
+  }
+  .search-panel.active { display: flex; }
+  .search-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+  .search-panel-header input {
+    flex: 1;
+    border: none;
+    background: #f5f5f5;
+    font-size: 15px;
+    outline: none;
+    border-radius: 20px;
+    padding: 10px 16px;
+    color: #333;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  .search-panel-header input::placeholder { color: #aaa; }
+  .search-panel-header .sp-cancel {
+    background: none;
+    border: none;
+    font-size: 14px;
+    color: var(--green);
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .search-panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px 80px;
+  }
+  .search-hot-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  .search-hot-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .search-hot-tag {
+    background: #f5f5f5;
+    border: none;
+    border-radius: 16px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #555;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .search-hot-tag:active { background: #e0e0e0; }
+  .search-result-section {
+    margin-bottom: 16px;
+  }
+  .search-result-cat {
+    font-size: 11px;
+    font-weight: 600;
+    color: #999;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .search-result-item:active { background: #f5f5f5; }
+  .search-result-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .search-result-info { flex: 1; }
+  .search-result-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c2c2c;
+  }
+  .search-result-desc {
+    font-size: 11px;
+    color: #999;
+    margin-top: 2px;
+  }
+  .search-result-arrow {
+    color: #ccc;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .search-empty {
+    text-align: center;
+    padding: 40px 0;
+    color: #aaa;
+    font-size: 13px;
+  }
+  .search-history-wrap {
+    margin-bottom: 20px;
+  }
+  .search-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .search-history-clear {
+    background: none;
+    border: none;
+    font-size: 12px;
+    color: #999;
+    cursor: pointer;
+  }
+  /* ========== SCROLL CONTENT ========== */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  /* ========== PAGE (tab panel) ========== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ========== BANNER ========== */
+  .banner-wrap { position: relative; overflow: hidden; height: 210px; }
+  .banner-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s ease;
+  }
+  .banner-item {
+    flex: 0 0 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+  }
+  .banner-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+  }
+  .banner-item:nth-child(1) .banner-bg { background: url('imgs/Gongtan_Ancient_Town_Chongqing_2026-05-21T05-51-53.png') center/cover no-repeat; }
+  .banner-item:nth-child(2) .banner-bg { background: url('imgs/Ancient_Chinese_riverside_town_2026-05-21T05-52-05.png') center/cover no-repeat; }
+  .banner-item:nth-child(3) .banner-bg { background: url('imgs/Ancient_Chinese_river_wharf_do_2026-05-21T05-52-45.png') center/cover no-repeat; }
+  .banner-item:nth-child(4) .banner-bg { background: url('imgs/Ancient_Chinese_Xiqin_Guild_Ha_2026-05-21T05-52-48.png') center/cover no-repeat; }
+  .banner-label {
+    position: relative;
+    padding: 14px 16px;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+  .banner-label h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .banner-label p { font-size: 12px; opacity: 0.85; }
+  .banner-decorations {
+    position: absolute;
+    top: 14px; right: 16px;
+    font-size: 52px;
+    opacity: 0.15;
+    line-height: 1;
+  }
+  .banner-dots {
+    position: absolute;
+    bottom: 10px; right: 12px;
+    display: flex; gap: 5px;
+  }
+  .banner-dots span {
+    width: 6px; height: 6px; border-radius: 3px;
+    background: rgba(255,255,255,0.45);
+    transition: all 0.3s;
+  }
+  .banner-dots span.active {
+    width: 18px;
+    background: #fff;
+  }
+  /* ========== QUICK ENTRIES ========== */
+  .section { padding: 16px 16px 0; }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-title::before {
+    content: '';
+    width: 3px; height: 16px;
+    background: var(--orange);
+    border-radius: 2px;
+  }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .quick-item:active { transform: scale(0.93); }
+  .quick-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .quick-item span { font-size: 12px; color: var(--text2); text-align: center; }
+  /* ========== WEATHER CARD ========== */
+  .info-row { display: flex; gap: 10px; padding: 16px 16px 0; }
+  .weather-card {
+    flex: 1;
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    border-radius: var(--radius);
+    padding: 14px;
+    color: #fff;
+  }
+  .weather-card .wt { font-size: 28px; font-weight: 700; }
+  .weather-card .wd { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+  .weather-card .wl { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+  .river-card {
+    flex: 1;
+    background: linear-gradient(135deg, #1a6985 0%, #2ec4b6 100%);
+    border-radius: var(--radius);
+    padding: 14px;
+    color: #fff;
+  }
+  .river-card .rt { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .river-card .rs { font-size: 12px; opacity: 0.85; line-height: 1.6; }
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #6bff8a;
+    margin-right: 4px;
+  }
+  /* ========== ACTIVITY PREVIEW ========== */
+  .activity-card {
+    margin: 16px 16px 0;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .activity-head {
+    background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%);
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+  }
+  .activity-list { padding: 4px 0; }
+  .activity-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f5f0ea;
+    gap: 10px;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .act-time {
+    min-width: 50px;
+    font-size: 12px;
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .act-name { flex: 1; font-size: 13px; color: var(--text); }
+  .act-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--green-pale);
+    color: var(--green);
+  }
+  /* ========== UGC PHOTOS ========== */
+  .photo-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+  }
+  .photo-scroll::-webkit-scrollbar { display: none; }
+  .photo-item {
+    flex: 0 0 120px;
+    height: 100px;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .photo-item .photo-bg {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+  .photo-item:nth-child(1) .photo-bg { background: url('imgs/Gongtan_Ancient_Town_Chongqing_2026-05-21T05-51-53.png') center/cover no-repeat; }
+  .photo-item:nth-child(2) .photo-bg { background: url('imgs/Ancient_Chinese_riverside_town_2026-05-21T05-52-05.png') center/cover no-repeat; }
+  .photo-item:nth-child(3) .photo-bg { background: url('imgs/Ancient_Chinese_river_wharf_do_2026-05-21T05-52-45.png') center/cover no-repeat; }
+  .photo-item:nth-child(4) .photo-bg { background: url('imgs/Tujia_ethnic_Chinese_woman_dem_2026-05-21T05-52-47.png') center/cover no-repeat; }
+  .photo-item:nth-child(5) .photo-bg { background: url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png') center/cover no-repeat; }
+  .photo-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent,rgba(0,0,0,0.5));
+    color: #fff;
+    font-size: 11px;
+    padding: 12px 6px 5px;
+    text-align: center;
+  }
+  /* ========== SERVICE PAGE ========== */
+  .service-hero {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    padding: 20px 16px 30px;
+    color: #fff;
+  }
+  .service-hero h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .service-hero p { font-size: 13px; opacity: 0.8; }
+  .service-grid-wrap {
+    margin: -16px 16px 0;
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+  }
+  .svc-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 4px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .svc-item:hover { background: var(--cream); }
+  .svc-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .svc-item span { font-size: 12px; color: var(--text2); text-align: center; }
+  .svc-item .sub { font-size: 10px; color: #aaa; }
+  /* hotel list */
+  .hotel-list { padding: 0 16px; }
+  .hotel-card {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    display: flex;
+  }
+  .hotel-img {
+    width: 100px; min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+  .hotel-card:nth-child(1) .hotel-img { background: url('imgs/Gongtan_Ancient_Town_Chongqing_2026-05-21T05-51-53.png') center/cover no-repeat; }
+  .hotel-card:nth-child(2) .hotel-img { background: url('imgs/Ancient_Chinese_riverside_town_2026-05-21T05-52-05.png') center/cover no-repeat; }
+  .hotel-card:nth-child(3) .hotel-img { background: url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png') center/cover no-repeat; }
+  .hotel-info { padding: 12px; flex: 1; }
+  .hotel-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .hotel-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+  .htag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: var(--green-pale);
+    color: var(--green);
+  }
+  .hotel-price { color: var(--orange); font-size: 16px; font-weight: 700; }
+  .hotel-price span { font-size: 11px; color: #aaa; font-weight: 400; }
+  .book-btn {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  /* ========== CULTURE PAGE ========== */
+  .culture-hero {
+    background: linear-gradient(135deg, #3d2c1e 0%, #6b3a25 50%, var(--orange) 100%);
+    padding: 24px 16px 80px;
+    color: #fff;
+    text-align: center;
+  }
+  .culture-hero h2 { font-size: 22px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+  .culture-hero p { font-size: 13px; opacity: 0.8; line-height: 1.7; }
+  .culture-features {
+    margin: -55px 16px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .cf-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .cf-card:active { transform: scale(0.97); }
+  .cf-card .cf-icon { font-size: 28px; margin-bottom: 8px; }
+  .cf-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .cf-card p { font-size: 11px; color: var(--gray); line-height: 1.5; }
+  .cf-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: var(--orange);
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  /* map */
+  .story-map {
+    margin: 16px 16px 0;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .map-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f0ebe3;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .map-view {
+    height: 160px;
+    background: linear-gradient(145deg, #c8e6d8 0%, #a8d5ba 40%, #7ec8a4 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-river {
+    position: absolute;
+    width: 200%;
+    height: 30px;
+    background: rgba(46,196,182,0.3);
+    transform: rotate(-15deg);
+    top: 60px;
+    left: -50%;
+  }
+  .map-dot {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    50% { box-shadow: 0 2px 16px rgba(224,123,57,0.5); }
+  }
+  .map-label {
+    position: absolute;
+    background: rgba(255,255,255,0.9);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  /* heritage */
+  .heritage-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+  }
+  .heritage-row::-webkit-scrollbar { display: none; }
+  .hc {
+    flex: 0 0 130px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .hc:active { transform: scale(.96); }
+  .hc-img {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+  .hc:nth-child(1) .hc-img { background: url('imgs/Tujia_ethnic_Chinese_woman_dem_2026-05-21T05-52-47.png') center/cover no-repeat; }
+  .hc:nth-child(2) .hc-img { background: url('imgs/Ancient_Chinese_river_wharf_do_2026-05-21T05-52-45.png') center/cover no-repeat; }
+  .hc:nth-child(3) .hc-img { background: url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png') center/cover no-repeat; }
+  .hc:nth-child(4) .hc-img { background: url('imgs/Ancient_Chinese_Xiqin_Guild_Ha_2026-05-21T05-52-48.png') center/cover no-repeat; }
+  .hc:nth-child(5) .hc-img { background: linear-gradient(135deg,#4a1942,#c77dff); }
+  .hc-info { padding: 8px 10px; }
+  .hc-info h5 { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .hc-info p { font-size: 10px; color: var(--gray); }
+  /* upgrade column */
+  .upgrade-card {
+    margin: 16px 16px 0;
+    background: linear-gradient(135deg,#1b4332 0%,#2d6a4f 60%,#52b788 100%);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .upgrade-card::after {
+    content: '🏛️';
+    position: absolute;
+    right: 16px; top: 16px;
+    font-size: 48px;
+    opacity: 0.18;
+  }
+  .upgrade-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .upgrade-card p { font-size: 12px; opacity: 0.85; line-height: 1.7; margin-bottom: 14px; }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .u-badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: #fff;
+  }
+  /* ========== PROFILE PAGE ========== */
+  .profile-hero {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+    padding: 24px 16px 60px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .avatar {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    border: 2px solid rgba(255,255,255,0.5);
+  }
+  .profile-info h3 { color: #fff; font-size: 18px; font-weight: 700; }
+  .profile-info p { color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 2px; }
+  .points-card {
+    margin: -32px 16px 0;
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+  }
+  .pt-num { font-size: 22px; font-weight: 700; color: var(--orange); }
+  .pt-label { font-size: 11px; color: var(--gray); margin-top: 2px; }
+  .pt-divider { width: 1px; background: #f0ebe3; }
+  .order-section {
+    margin: 16px 16px 0;
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .order-section h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .order-section h4 a { font-size: 12px; color: var(--gray); font-weight: 400; text-decoration: none; }
+  .order-types {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    text-align: center;
+    gap: 8px;
+  }
+  .ot-item { cursor: pointer; }
+  .ot-icon {
+    font-size: 22px;
+    margin-bottom: 4px;
+    background: var(--cream);
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 6px;
+  }
+  .ot-item span { font-size: 11px; color: var(--text2); }
+  .menu-list {
+    margin: 10px 16px 0;
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f5f0ea;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .menu-item .label { flex: 1; font-size: 14px; }
+  .menu-item .arrow { color: #ccc; font-size: 16px; }
+  /* ========== BOTTOM NAV ========== */
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border-top: 1px solid #ede8e1;
+    display: flex;
+    z-index: 200;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 4px 10px;
+    cursor: pointer;
+    gap: 3px;
+    transition: opacity 0.2s;
+  }
+  .nav-item:active { opacity: 0.6; }
+  .nav-icon { font-size: 22px; line-height: 1; }
+  .nav-label { font-size: 10px; color: #aaa; }
+  .nav-item.active .nav-label { color: var(--green); font-weight: 600; }
+  .nav-item.active .nav-icon { filter: none; }
+  /* ========== TAG ========== */
+  .tag-green {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--green-pale);
+    color: var(--green);
+    margin-left: 6px;
+  }
+  /* ========== MISC ========== */
+  .more-link {
+    font-size: 12px;
+    color: var(--gray);
+    text-align: right;
+    padding-right: 16px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+  .divider { height: 8px; background: #f0ebe3; margin: 16px 0 0; }
+  .page-space { height: 16px; }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>龚滩·乌江崖镇度假管家</span>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- ======= SCROLL CONTENT ======= -->
+  <div class="scroll-content" id="scrollContent">
+
+    <!-- ===== HOME PAGE ===== -->
+    <div class="page active" id="page-home">
+      <!-- Top nav -->
+      <div class="top-nav">
+        <div class="top-nav-title">龚滩·乌江崖镇度假管家</div>
+        <div class="search-bar" onclick="openSearchPanel()">
+          <span class="icon">🔍</span>
+          <span style="color:#999;font-size:13px;">搜索景点、民宿、活动、美食…</span>
+        </div>
+      </div>
+
+      <!-- Banner -->
+      <div class="banner-wrap">
+        <div class="banner-track" id="bannerTrack">
+          <div class="banner-item">
+            <div class="banner-bg"></div>
+            <div class="banner-decorations">🏔️</div>
+            <div class="banner-label">
+              <h3>千年乌江 古镇龚滩</h3>
+              <p>探索重庆最美古镇，感受千年文化沉淀</p>
+            </div>
+          </div>
+          <div class="banner-item">
+            <div class="banner-bg"></div>
+            <div class="banner-decorations">🏛️</div>
+            <div class="banner-label">
+              <h3>国家级度假区升级中</h3>
+              <p>龚滩焕新 · 见证历史性蜕变</p>
+            </div>
+          </div>
+          <div class="banner-item">
+            <div class="banner-bg"></div>
+            <div class="banner-decorations">🌙</div>
+            <div class="banner-label">
+              <h3>乌江夜游限时特惠</h3>
+              <p>月光下的古镇 · 独特夜游体验</p>
+            </div>
+          </div>
+          <div class="banner-item">
+            <div class="banner-bg"></div>
+            <div class="banner-decorations">🎨</div>
+            <div class="banner-label">
+              <h3>非遗体验度假套餐</h3>
+              <p>土家工艺 · 苗绣美食 · 文化之旅</p>
+            </div>
+          </div>
+        </div>
+        <div class="banner-dots" id="bannerDots">
+          <span class="active"></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Quick Entries -->
+      <div class="section">
+        <div class="section-title">快捷入口</div>
+        <div class="quick-grid">
+          <div class="quick-item" onclick="switchTab('service')">
+            <div class="quick-icon" style="background:linear-gradient(135deg,#d8f3dc,#b7e4c7)">🗺️</div>
+            <span>智能行程</span>
+          </div>
+          <div class="quick-item" onclick="switchTab('service')">
+            <div class="quick-icon" style="background:linear-gradient(135deg,#fff0e6,#ffd6b3)">📅</div>
+            <span>在线预订</span>
+          </div>
+          <div class="quick-item" onclick="switchTab('culture')">
+            <div class="quick-icon" style="background:linear-gradient(135deg,#e0f4fd,#b5e4f5)">🧭</div>
+            <span>数字导览</span>
+          </div>
+          <div class="quick-item" onclick="switchTab('culture')">
+            <div class="quick-icon" style="background:linear-gradient(135deg,#fce4ec,#f8bbd0)">🎭</div>
+            <span>文化体验</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather & River info -->
+      <div class="info-row">
+        <div class="weather-card" onclick="openModal('modal-weather')">
+          <div class="wt">23°C</div>
+          <div class="wd">☀️ 晴 · 微风</div>
+          <div class="wl">今日龚滩 · 适合出行</div>
+          <div style="font-size:10px;color:var(--green);margin-top:6px;opacity:.7;">点击查看详情 ›</div>
+        </div>
+        <div class="river-card" onclick="openModal('modal-river')">
+          <div class="rt">🌊 乌江景观状态</div>
+          <div class="rs">
+            <span class="status-dot"></span>水位正常<br>
+            能见度良好<br>
+            游船正常运营
+          </div>
+          <div style="font-size:10px;color:var(--green);margin-top:6px;opacity:.7;">点击查看详情 ›</div>
+        </div>
+      </div>
+
+      <!-- Activity today -->
+      <div class="activity-card">
+        <div class="activity-head" onclick="openModal('modal-calendar')" style="cursor:pointer;">
+          <span>📆 演出 / 活动日历</span>
+          <span id="calendar-date-btn" style="font-weight:400;font-size:11px;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:99px;">5月21日 📅</span>
+        </div>
+        <!-- 日期横向滚动选择 -->
+        <div id="date-scroll" style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0 10px;margin-bottom:4px;">
+          <!-- JS动态填充 -->
+        </div>
+        <div class="activity-list" id="activity-list-dynamic">
+          <!-- JS动态填充 -->
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- UGC Photos -->
+      <div class="section">
+        <div class="section-title">游客实拍 & 热门打卡</div>
+      </div>
+      <div class="photo-scroll">
+        <div class="photo-item" onclick="openModal('modal-photo1')">
+          <div class="photo-bg"></div>
+          <div class="photo-caption">吊脚楼群</div>
+        </div>
+        <div class="photo-item" onclick="openModal('modal-photo2')">
+          <div class="photo-bg"></div>
+          <div class="photo-caption">乌江日出</div>
+        </div>
+        <div class="photo-item" onclick="openModal('modal-photo3')">
+          <div class="photo-bg"></div>
+          <div class="photo-caption">古码头</div>
+        </div>
+        <div class="photo-item" onclick="openModal('modal-photo4')">
+          <div class="photo-bg"></div>
+          <div class="photo-caption">非遗花市</div>
+        </div>
+        <div class="photo-item" onclick="openModal('modal-photo5')">
+          <div class="photo-bg"></div>
+          <div class="photo-caption">石板老街</div>
+        </div>
+      </div>
+      <div class="more-link">查看更多游记 ›</div>
+      <div class="page-space"></div>
+    </div>
+
+    <!-- ===== SERVICE PAGE ===== -->
+    <div class="page" id="page-service">
+      <div class="service-hero">
+        <h2>度假服务</h2>
+        <p>对标国家级度假区标准 · 全流程自助度假服务</p>
+      </div>
+      <div class="service-grid-wrap">
+        <div class="service-grid">
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#d8f3dc">🗺️</div>
+            <span>智能行程</span>
+            <span class="sub">一键生成路线</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#fff0e6">🏨</div>
+            <span>民宿酒店</span>
+            <span class="sub">精选特色住宿</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#e0f4fd">🛶</div>
+            <span>乌江游船</span>
+            <span class="sub">水上风光游</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#fce4ec">🌙</div>
+            <span>夜游项目</span>
+            <span class="sub">灯光秀/夜市</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#f3e5f5">🎨</div>
+            <span>非遗体验</span>
+            <span class="sub">手工课/传承</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#fff9e6">🍜</div>
+            <span>特色餐饮</span>
+            <span class="sub">本地美食</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#e8f5e9">🚌</div>
+            <span>景区直通车</span>
+            <span class="sub">便捷接驳</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#e3f2fd">🅿️</div>
+            <span>停车预约</span>
+            <span class="sub">避开拥堵</span>
+          </div>
+          <div class="svc-item" onclick="openModal('modal-svc')" style="cursor:pointer;">
+            <div class="svc-icon" style="background:#fce4ec">🆘</div>
+            <span>紧急求助</span>
+            <span class="sub">一键呼救</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:20px;">
+        <div class="section-title">精选民宿推荐</div>
+      </div>
+      <div class="hotel-list">
+        <div class="hotel-card" onclick="openModal('modal-hotel1')" style="cursor:pointer;">
+          <div class="hotel-img"></div>
+          <div class="hotel-info">
+            <div class="hotel-name">乌江崖居·吊脚楼客栈</div>
+            <div class="hotel-tags">
+              <span class="htag">江景房</span>
+              <span class="htag">古风</span>
+              <span class="htag">超高评分</span>
+            </div>
+            <div class="hotel-price">¥368<span>/晚起</span></div>
+            <button class="book-btn" onclick="event.stopPropagation();openModal('modal-book')">立即预订</button>
+          </div>
+        </div>
+        <div class="hotel-card" onclick="openModal('modal-hotel2')" style="cursor:pointer;">
+          <div class="hotel-img"></div>
+          <div class="hotel-info">
+            <div class="hotel-name">龚滩隐舍·悬崖院落</div>
+            <div class="hotel-tags">
+              <span class="htag">崖景</span>
+              <span class="htag">亲子</span>
+              <span class="htag">早餐含</span>
+            </div>
+            <div class="hotel-price">¥528<span>/晚起</span></div>
+            <button class="book-btn" onclick="event.stopPropagation();openModal('modal-book')">立即预订</button>
+          </div>
+        </div>
+        <div class="hotel-card" onclick="openModal('modal-hotel3')" style="cursor:pointer;">
+          <div class="hotel-img"></div>
+          <div class="hotel-info">
+            <div class="hotel-name">古镇渔家·水岸观景</div>
+            <div class="hotel-tags">
+              <span class="htag">水景</span>
+              <span class="htag">民俗</span>
+              <span class="htag">钓鱼体验</span>
+            </div>
+            <div class="hotel-price">¥288<span>/晚起</span></div>
+            <button class="book-btn" onclick="event.stopPropagation();openModal('modal-book')">立即预订</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Itinerary Card -->
+      <div class="section">
+        <div class="section-title">智能行程规划</div>
+      </div>
+      <div style="margin:0 16px 16px;background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);">
+        <div id="itin-tabs" style="display:flex;gap:10px;margin-bottom:12px;">
+          <div onclick="switchItin(1)" style="flex:1;background:var(--cream);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:2px solid var(--green);" data-itin="1">
+            <div style="font-size:20px">1️⃣</div>
+            <div style="font-size:12px;margin-top:4px;font-weight:600;color:var(--green)">1天精华</div>
+          </div>
+          <div onclick="switchItin(2)" style="flex:1;background:var(--cream);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:2px solid transparent;" data-itin="2">
+            <div style="font-size:20px">2️⃣</div>
+            <div style="font-size:12px;margin-top:4px;">2天深度</div>
+          </div>
+          <div onclick="switchItin(3)" style="flex:1;background:var(--cream);border-radius:10px;padding:10px;text-align:center;cursor:pointer;border:2px solid transparent;" data-itin="3">
+            <div style="font-size:20px">3️⃣</div>
+            <div style="font-size:12px;margin-top:4px;">3天度假</div>
+          </div>
+        </div>
+        <div id="itin-content" style="background:var(--cream);border-radius:10px;padding:12px;">
+          <!-- JS动态填充 -->
+        </div>
+        <button onclick="openModal('modal-book')" style="width:100%;background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;margin-top:12px;cursor:pointer;">🗺️ 一键预订行程内所有项目</button>
+      </div>
+      <div class="page-space"></div>
+    </div>
+
+    <!-- ===== CULTURE PAGE ===== -->
+    <div class="page" id="page-culture">
+      <div class="culture-hero">
+        <h2>文化龚滩</h2>
+        <p>千年土家·非遗传承·数字活化<br>让历史可看、可听、可互动</p>
+      </div>
+      <div class="culture-features">
+        <div class="cf-card" onclick="openModal('modal-storymap')" style="cursor:pointer;">
+          <div class="cf-icon">🗺️</div>
+          <span class="cf-badge">特色</span>
+          <h4>古镇故事地图</h4>
+          <p>可视化全景点位，每处附历史故事+语音讲解+老照片</p>
+        </div>
+        <div class="cf-card" onclick="openModal('modal-ar')" style="cursor:pointer;">
+          <div class="cf-icon">📸</div>
+          <span class="cf-badge">AR</span>
+          <h4>AR实景导览</h4>
+          <p>扫描建筑弹出历史信息，沉浸式古镇游览体验</p>
+        </div>
+        <div class="cf-card" onclick="switchTab('culture')" style="cursor:pointer;">
+          <div class="cf-icon">🧵</div>
+          <span class="cf-badge">非遗</span>
+          <h4>非遗文化专区</h4>
+          <p>传承人介绍、技艺视频、体验预约、文创购买</p>
+        </div>
+        <div class="cf-card" onclick="openModal('modal-榜')" style="cursor:pointer;">
+          <div class="cf-icon">🏆</div>
+          <span class="cf-badge">独家</span>
+          <h4>国创升级见证</h4>
+          <p>省级→国家级度假区建设历程，打卡领电子纪念徽章</p>
+        </div>
+      </div>
+
+      <!-- Story Map -->
+      <div class="story-map">
+        <div class="map-head">
+          <span>📍 古镇故事地图</span>
+          <span style="font-size:12px;color:var(--orange)">点击标记查看 ›</span>
+        </div>
+        <div class="map-view">
+          <div class="map-river"></div>
+          <!-- Map dots -->
+          <div class="map-dot" style="left:18%;top:35%;cursor:pointer;" onclick="openMapSpot('西秦会馆')">🏛️</div>
+          <div class="map-label" style="left:22%;top:18%">西秦会馆</div>
+
+          <div class="map-dot" style="left:42%;top:55%;cursor:pointer;" onclick="openMapSpot('古码头')">⛵</div>
+          <div class="map-label" style="left:46%;top:70%">古码头</div>
+
+          <div class="map-dot" style="left:65%;top:30%;cursor:pointer;" onclick="openMapSpot('吊脚楼群')">🏘️</div>
+          <div class="map-label" style="left:69%;top:16%">吊脚楼群</div>
+
+          <div class="map-dot" style="left:80%;top:58%;cursor:pointer;" onclick="openMapSpot('非遗体验点')">🎨</div>
+          <div class="map-label" style="left:60%;top:70%">非遗体验点</div>
+        </div>
+      </div>
+
+      <!-- Heritage -->
+      <div class="section" style="margin-top:16px;">
+        <div class="section-title">非遗文化专区</div>
+      </div>
+      <div class="heritage-row">
+        <div class="hc" onclick="openHeritage(1)">
+          <div class="hc-img"></div>
+          <div class="hc-info">
+            <h5>土家苗绣</h5>
+            <p>国家级非遗 ›</p>
+          </div>
+        </div>
+        <div class="hc" onclick="openHeritage(2)">
+          <div class="hc-img"></div>
+          <div class="hc-info">
+            <h5>摆手舞</h5>
+            <p>国家级非遗 ›</p>
+          </div>
+        </div>
+        <div class="hc" onclick="openHeritage(3)">
+          <div class="hc-img"></div>
+          <div class="hc-info">
+            <h5>酉阳面具阳戏</h5>
+            <p>省级非遗 ›</p>
+          </div>
+        </div>
+        <div class="hc" onclick="openHeritage(4)">
+          <div class="hc-img"></div>
+          <div class="hc-info">
+            <h5>乌江船工号子</h5>
+            <p>非遗民间音乐 ›</p>
+          </div>
+        </div>
+        <div class="hc" onclick="openHeritage(5)">
+          <div class="hc-img"></div>
+          <div class="hc-info">
+            <h5>土陶工艺</h5>
+            <p>手工陶艺体验 ›</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upgrade Column NEW -->
+      <div class="upgrade-card" style="padding:0;overflow:hidden;">
+        <!-- 头部邀请横幅 -->
+        <div style="background:linear-gradient(135deg,#1b4332 0%,#2d6a4f 60%,#40916c 100%);padding:20px 18px 16px;color:#fff;position:relative;">
+          <div style="font-size:11px;letter-spacing:2px;opacity:.8;margin-bottom:6px;">国家级度假区建设行动</div>
+          <h3 style="font-size:18px;font-weight:800;line-height:1.4;margin-bottom:8px;">邀你见证龚滩<br>省级 → 国家级 大升级！</h3>
+          <p style="font-size:12px;opacity:.85;line-height:1.7;">你的每一条建议、每一份见证<br>都将成为龚滩迈向国家级度假区的力量</p>
+          <div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:42px;opacity:.25;">🏅</div>
+        </div>
+        <!-- 三大入口按钮 -->
+        <div style="padding:16px 14px;background:#fff;display:flex;flex-direction:column;gap:10px;">
+          <!-- 古今对比 -->
+          <button onclick="openModal('modal-compare')" style="display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#f8f4ee,#fff);border:1.5px solid #e8ddd0;border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7f4f24,#e07b39);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📸</div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:700;color:#2c2c2c;">古今对比 · 龚滩蝶变</div>
+              <div style="font-size:12px;color:#888;margin-top:2px;">以前的龚滩 vs 现在的龚滩，亲眼见证蜕变</div>
+            </div>
+            <div style="color:#ccc;font-size:18px;">›</div>
+          </button>
+          <!-- 游客建议箱 -->
+          <button onclick="openModal('modal-suggest')" style="display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#f0f8f4,#fff);border:1.5px solid #c8e6d8;border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1b4332,#40916c);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">💌</div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:700;color:#2c2c2c;">游客建议箱</div>
+              <div style="font-size:12px;color:#888;margin-top:2px;">你的建议直达管理委员会，助力升级评审</div>
+            </div>
+            <div style="color:#ccc;font-size:18px;">›</div>
+          </button>
+          <!-- 旅居红榜 -->
+          <button onclick="openModal('modal-榜')" style="display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#fff8f0,#fff);border:1.5px solid #fce4cc;border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;">
+            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#b5451b,#f4a261);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🌟</div>
+            <div style="flex:1;">
+              <div style="font-size:14px;font-weight:700;color:#2c2c2c;">旅居红榜 · 为TA点赞</div>
+              <div style="font-size:12px;color:#888;margin-top:2px;">长驻龚滩的旅居达人，快来给最爱的TA投票</div>
+            </div>
+            <div style="color:#ccc;font-size:18px;">›</div>
+          </button>
+        </div>
+      </div>
+      <div class="page-space"></div>
+    </div>
+
+    <!-- ===== MODAL: 古今对比 ===== -->
+    <div id="modal-compare" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;display:none;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-compare')"></div>
+      <div style="position:relative;width:390px;max-height:88vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <!-- 弹窗头 -->
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">📸 古今龚滩 · 蝶变见证</div>
+              <div style="font-size:11px;opacity:.8;margin-top:3px;">左右滑动查看变化</div>
+            </div>
+            <button onclick="closeModal('modal-compare')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:32px;">×</button>
+          </div>
+        </div>
+        <!-- 内容滚动区 -->
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;">
+          <!-- 对比卡片1 -->
+          <div style="border-radius:16px;overflow:hidden;border:1px solid #eee;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <div style="background:#f5f5f0;padding:10px 14px;font-size:13px;font-weight:700;color:#2c2c2c;">🏘️ 吊脚楼群落</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;">
+              <div style="padding:12px;background:#fafaf8;border-right:1px solid #eee;">
+                <div style="font-size:10px;font-weight:700;color:#e07b39;letter-spacing:1px;margin-bottom:8px;">▌ 以前</div>
+                <div style="width:100%;aspect-ratio:1;border-radius:10px;background:linear-gradient(135deg,#6b6b5a,#a09880);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;">🏚️</div>
+                <p style="font-size:11px;color:#888;line-height:1.6;">木结构老旧，部分楼体倾斜，雨季渗水严重，居民陆续搬离</p>
+              </div>
+              <div style="padding:12px;background:#f0faf5;">
+                <div style="font-size:10px;font-weight:700;color:#2d6a4f;letter-spacing:1px;margin-bottom:8px;">▌ 现在</div>
+                <div style="width:100%;aspect-ratio:1;border-radius:10px;background:url('imgs/Gongtan_Ancient_Town_Chongqing_2026-05-21T05-51-53.png') center/cover no-repeat;margin-bottom:8px;"></div>
+                <p style="font-size:11px;color:#555;line-height:1.6;">修缮如故、保护如新，江景客栈连连开业，古韵与现代共融</p>
+              </div>
+            </div>
+          </div>
+          <!-- 对比卡片2 -->
+          <div style="border-radius:16px;overflow:hidden;border:1px solid #eee;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <div style="background:#f5f5f0;padding:10px 14px;font-size:13px;font-weight:700;color:#2c2c2c;">🛤️ 石板老街</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;">
+              <div style="padding:12px;background:#fafaf8;border-right:1px solid #eee;">
+                <div style="font-size:10px;font-weight:700;color:#e07b39;letter-spacing:1px;margin-bottom:8px;">▌ 以前</div>
+                <div style="width:100%;aspect-ratio:1;border-radius:10px;background:linear-gradient(135deg,#666,#999);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;">🚧</div>
+                <p style="font-size:11px;color:#888;line-height:1.6;">石板残缺破损，沿街摊位杂乱，缺乏统一规划，游客体验差</p>
+              </div>
+              <div style="padding:12px;background:#f0faf5;">
+                <div style="font-size:10px;font-weight:700;color:#2d6a4f;letter-spacing:1px;margin-bottom:8px;">▌ 现在</div>
+                <div style="width:100%;aspect-ratio:1;border-radius:10px;background:url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png') center/cover no-repeat;margin-bottom:8px;"></div>
+                <p style="font-size:11px;color:#555;line-height:1.6;">青石复铺焕新，商铺统一风格，非遗市集有序，成网红打卡街</p>
+              </div>
+            </div>
+          </div>
+          <!-- 对比卡片3 -->
+          <div style="border-radius:16px;overflow:hidden;border:1px solid #eee;box-shadow:0 2px 12px rgba(0,0,0,.06);">
+            <div style="background:#f5f5f0;padding:10px 14px;font-size:13px;font-weight:700;color:#2c2c2c;">⛵ 古码头·乌江游</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;">
+              <div style="padding:12px;background:#fafaf8;border-right:1px solid #eee;">
+                <div style="font-size:10px;font-weight:700;color:#e07b39;letter-spacing:1px;margin-bottom:8px;">▌ 以前</div>
+                <div style="width:100%;aspect-ratio:1;border-radius:10px;background:linear-gradient(135deg,#4a4a4a,#888);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px;">🚢</div>
+                <p style="font-size:11px;color:#888;line-height:1.6;">老码头废弃，驳船破旧，乌江水患频发，旅游接待几乎停滞</p>
+              </div>
+              <div style="padding:12px;background:#f0faf5;">
+                <div style="font-size:10px;font-weight:700;color:#2d6a4f;letter-spacing:1px;margin-bottom:8px;">▌ 现在</div>
+                <div style="width:100%;aspect-ratio:1;border-radius:10px;background:url('imgs/Ancient_Chinese_river_wharf_do_2026-05-21T05-52-45.png') center/cover no-repeat;margin-bottom:8px;"></div>
+                <p style="font-size:11px;color:#555;line-height:1.6;">新码头重建，夜游灯光秀火爆出圈，游船观光年接待超10万人</p>
+              </div>
+            </div>
+          </div>
+          <!-- 数据里程碑 -->
+          <div style="background:linear-gradient(135deg,#1b4332,#2d6a4f);border-radius:16px;padding:18px;color:#fff;">
+            <div style="font-size:14px;font-weight:800;margin-bottom:14px;">📊 升级进度里程碑</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;">128%</div>
+                <div style="font-size:10px;opacity:.8;margin-top:2px;">年度游客增长</div>
+              </div>
+              <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;">47项</div>
+                <div style="font-size:10px;opacity:.8;margin-top:2px;">升级配套已落成</div>
+              </div>
+              <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;">3项</div>
+                <div style="font-size:10px;opacity:.8;margin-top:2px;">国家级荣誉认定</div>
+              </div>
+              <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:22px;font-weight:800;">92分</div>
+                <div style="font-size:10px;opacity:.8;margin-top:2px;">综合满意度评分</div>
+              </div>
+            </div>
+            <!-- 进度条 -->
+            <div style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.85;margin-bottom:6px;">
+                <span>国家级评定总进度</span><span>78%</span>
+              </div>
+              <div style="background:rgba(255,255,255,.2);border-radius:99px;height:8px;overflow:hidden;">
+                <div style="background:linear-gradient(90deg,#52b788,#b7e4c7);width:78%;height:100%;border-radius:99px;"></div>
+              </div>
+            </div>
+          </div>
+          <div style="height:20px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 游客建议箱 ===== -->
+    <div id="modal-suggest" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-suggest')"></div>
+      <div style="position:relative;width:390px;max-height:90vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#1b4332,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">💌 游客建议箱</div>
+              <div style="font-size:11px;opacity:.8;margin-top:3px;">你的建议将直达管委会，助力国家级评审</div>
+            </div>
+            <button onclick="closeModal('modal-suggest')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:32px;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;">
+          <!-- 说明横幅 -->
+          <div style="background:#f0faf5;border-radius:12px;padding:12px 14px;border-left:3px solid #2d6a4f;">
+            <p style="font-size:12px;color:#2d6a4f;line-height:1.7;font-weight:600;">📣 龚滩古镇正在积极冲刺国家级旅游度假区，你的每条建议都是评审委员会的参考依据，请认真填写！</p>
+          </div>
+          <!-- 建议分类 -->
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:10px;">建议分类</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;" id="suggest-tags">
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">环境卫生</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">服务质量</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">交通出行</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">住宿民宿</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">餐饮美食</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">文化体验</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">基础设施</button>
+              <button onclick="toggleTag(this)" style="padding:6px 14px;border-radius:99px;border:1.5px solid #ddd;background:#fff;font-size:12px;color:#555;cursor:pointer;">其他</button>
+            </div>
+          </div>
+          <!-- 满意度 -->
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:10px;">本次游览满意度</div>
+            <div style="display:flex;gap:6px;">
+              <button onclick="setRating(1)" class="star-btn" style="font-size:26px;background:none;border:none;cursor:pointer;transition:.2s;">⭐</button>
+              <button onclick="setRating(2)" class="star-btn" style="font-size:26px;background:none;border:none;cursor:pointer;transition:.2s;">⭐</button>
+              <button onclick="setRating(3)" class="star-btn" style="font-size:26px;background:none;border:none;cursor:pointer;transition:.2s;">⭐</button>
+              <button onclick="setRating(4)" class="star-btn" style="font-size:26px;background:none;border:none;cursor:pointer;transition:.2s;">⭐</button>
+              <button onclick="setRating(5)" class="star-btn" style="font-size:26px;background:none;border:none;cursor:pointer;transition:.2s;">⭐</button>
+            </div>
+          </div>
+          <!-- 建议内容 -->
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:8px;">建议内容</div>
+            <textarea id="suggest-text" placeholder="请写下你对龚滩古镇的建议，如：希望增加停车场、增设英文标识、丰富夜间活动……" style="width:100%;height:110px;border:1.5px solid #e0e0e0;border-radius:12px;padding:12px;font-size:13px;resize:none;line-height:1.7;outline:none;font-family:inherit;color:#333;background:#fafafa;"></textarea>
+          </div>
+          <!-- 匿名/实名 -->
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" id="anon-check" style="width:16px;height:16px;accent-color:#2d6a4f;">
+            <label for="anon-check" style="font-size:13px;color:#666;">匿名提交</label>
+          </div>
+          <button onclick="submitSuggest()" style="width:100%;background:var(--green);color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;">📮 提交建议</button>
+          <!-- 已提交建议展示 -->
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:10px;">近期游客建议（部分展示）</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="background:#f8f8f8;border-radius:12px;padding:12px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:12px;font-weight:600;color:#2d6a4f;">李先生（重庆）</span><span style="font-size:10px;color:#aaa;">2天前</span></div>
+                <p style="font-size:12px;color:#555;line-height:1.6;">建议景区增加无障碍通道，石板路对老人和婴儿车很不友好。</p>
+                <div style="margin-top:6px;font-size:11px;color:#e07b39;">✅ 已采纳，施工中</div>
+              </div>
+              <div style="background:#f8f8f8;border-radius:12px;padding:12px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:12px;font-weight:600;color:#2d6a4f;">匿名游客</span><span style="font-size:10px;color:#aaa;">5天前</span></div>
+                <p style="font-size:12px;color:#555;line-height:1.6;">希望夜游结束后增加交通班次，目前游船结束没有车回酒店。</p>
+                <div style="margin-top:6px;font-size:11px;color:#888;">📋 已记录，评估中</div>
+              </div>
+              <div style="background:#f8f8f8;border-radius:12px;padding:12px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:12px;font-weight:600;color:#2d6a4f;">王女士（北京）</span><span style="font-size:10px;color:#aaa;">1周前</span></div>
+                <p style="font-size:12px;color:#555;line-height:1.6;">非遗体验太棒了！建议增加英文介绍，方便带外国朋友来。</p>
+                <div style="margin-top:6px;font-size:11px;color:#e07b39;">✅ 已纳入国创升级方案</div>
+              </div>
+            </div>
+          </div>
+          <div style="height:20px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 旅居红榜 ===== -->
+    <div id="modal-榜" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-榜')"></div>
+      <div style="position:relative;width:390px;max-height:92vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#b5451b,#e07b39,#f4a261);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">🌟 旅居红榜</div>
+              <div style="font-size:11px;opacity:.85;margin-top:3px;">长驻龚滩 · 深度旅居达人</div>
+            </div>
+            <button onclick="closeModal('modal-榜')" style="background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:32px;">×</button>
+          </div>
+          <!-- 榜单说明 -->
+          <div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.7;">
+            🏅 每月评选在龚滩旅居 <b>7天以上</b> 的达人，分享旅居故事的优质创作者<br>你的一票，让更多人看见美好生活！
+          </div>
+        </div>
+        <!-- 月份切换 -->
+        <div style="padding:12px 16px;border-bottom:1px solid #f0f0f0;display:flex;gap:8px;background:#fff;flex-shrink:0;">
+          <button onclick="switchMonth(this,'5月榜')" style="padding:6px 16px;border-radius:99px;background:#e07b39;color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;">5月榜</button>
+          <button onclick="switchMonth(this,'4月榜')" style="padding:6px 16px;border-radius:99px;background:#f5f5f5;color:#666;border:none;font-size:12px;cursor:pointer;">4月榜</button>
+          <button onclick="switchMonth(this,'3月榜')" style="padding:6px 16px;border-radius:99px;background:#f5f5f5;color:#666;border:none;font-size:12px;cursor:pointer;">3月榜</button>
+        </div>
+        <!-- 榜单列表 -->
+        <div style="overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
+          <!-- 第1名 -->
+          <div style="background:linear-gradient(135deg,#fff8f0,#fff);border:1.5px solid #fce4cc;border-radius:16px;padding:14px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:10px;right:14px;font-size:28px;opacity:.12;">🥇</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="position:relative;">
+                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e07b39,#f4a261);display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid #ffd700;">🧘</div>
+                <div style="position:absolute;bottom:-2px;right:-2px;background:#ffd700;color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px;">#1</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:800;color:#2c2c2c;">青山隐者·一苇</div>
+                <div style="font-size:11px;color:#888;margin-top:2px;">📍 连续旅居 <b style="color:#e07b39;">23天</b> · 写作者 / 摄影人</div>
+                <p style="font-size:11px;color:#666;margin-top:5px;line-height:1.6;">"在吊脚楼里写完了我的第一本书稿，乌江的晨雾是最好的灵感。"</p>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:6px;">
+                <span style="background:#fff3e8;color:#e07b39;font-size:10px;padding:3px 8px;border-radius:99px;">写作</span>
+                <span style="background:#f0faf5;color:#2d6a4f;font-size:10px;padding:3px 8px;border-radius:99px;">摄影</span>
+                <span style="background:#f5f0ff;color:#7c3aed;font-size:10px;padding:3px 8px;border-radius:99px;">vlog</span>
+              </div>
+              <button onclick="vote(this,1)" style="display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,#e07b39,#f4a261);color:#fff;border:none;border-radius:99px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;">
+                <span>❤️</span><span class="vote-count">1,204</span>
+              </button>
+            </div>
+          </div>
+          <!-- 第2名 -->
+          <div style="background:linear-gradient(135deg,#f8f8f8,#fff);border:1.5px solid #e8e8e8;border-radius:16px;padding:14px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:10px;right:14px;font-size:28px;opacity:.1;">🥈</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="position:relative;">
+                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,#52b788);display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid #c0c0c0;">🎨</div>
+                <div style="position:absolute;bottom:-2px;right:-2px;background:#c0c0c0;color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px;">#2</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:800;color:#2c2c2c;">画说龚滩·云水间</div>
+                <div style="font-size:11px;color:#888;margin-top:2px;">📍 连续旅居 <b style="color:#2d6a4f;">18天</b> · 水彩艺术家</div>
+                <p style="font-size:11px;color:#666;margin-top:5px;line-height:1.6;">"每天在古码头画两张速写，已经画了300多张，准备在此办个展。"</p>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:6px;">
+                <span style="background:#f0faf5;color:#2d6a4f;font-size:10px;padding:3px 8px;border-radius:99px;">水彩</span>
+                <span style="background:#fff3e8;color:#e07b39;font-size:10px;padding:3px 8px;border-radius:99px;">速写</span>
+              </div>
+              <button onclick="vote(this,2)" style="display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,#c0c0c0,#e8e8e8);color:#555;border:none;border-radius:99px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;">
+                <span>❤️</span><span class="vote-count">887</span>
+              </button>
+            </div>
+          </div>
+          <!-- 第3名 -->
+          <div style="background:linear-gradient(135deg,#fff8f3,#fff);border:1.5px solid #f5e0cc;border-radius:16px;padding:14px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:10px;right:14px;font-size:28px;opacity:.1;">🥉</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="position:relative;">
+                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7f4f24,#c9794b);display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid #cd7f32;">🍳</div>
+                <div style="position:absolute;bottom:-2px;right:-2px;background:#cd7f32;color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px;">#3</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:800;color:#2c2c2c;">寻味记·土锅儿</div>
+                <div style="font-size:11px;color:#888;margin-top:2px;">📍 连续旅居 <b style="color:#7f4f24;">14天</b> · 美食博主</div>
+                <p style="font-size:11px;color:#666;margin-top:5px;line-height:1.6;">"把龚滩的36道传统菜都记录下来，古镇的烟火气太迷人了。"</p>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:6px;">
+                <span style="background:#fff8f0;color:#b5451b;font-size:10px;padding:3px 8px;border-radius:99px;">美食</span>
+                <span style="background:#f5f0ff;color:#7c3aed;font-size:10px;padding:3px 8px;border-radius:99px;">探店</span>
+              </div>
+              <button onclick="vote(this,3)" style="display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,#cd7f32,#e8a857);color:#fff;border:none;border-radius:99px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;">
+                <span>❤️</span><span class="vote-count">743</span>
+              </button>
+            </div>
+          </div>
+          <!-- 第4名 -->
+          <div style="background:#fafafa;border:1px solid #eee;border-radius:16px;padding:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="position:relative;">
+                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#1e3a5f,#2ec4b6);display:flex;align-items:center;justify-content:center;font-size:24px;">🎸</div>
+                <div style="position:absolute;bottom:-2px;right:-2px;background:#888;color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px;">#4</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#2c2c2c;">码头吟游者</div>
+                <div style="font-size:11px;color:#888;margin-top:2px;">📍 旅居 <b>11天</b> · 民谣音乐人</div>
+                <p style="font-size:11px;color:#666;margin-top:5px;line-height:1.6;">"用吉他采集了船工号子的旋律，创作了《乌江谣》。"</p>
+              </div>
+            </div>
+            <div style="margin-top:10px;text-align:right;">
+              <button onclick="vote(this,4)" style="display:inline-flex;align-items:center;gap:5px;background:#f5f5f5;color:#555;border:1px solid #e0e0e0;border-radius:99px;padding:7px 16px;font-size:12px;cursor:pointer;">
+                <span>❤️</span><span class="vote-count">516</span>
+              </button>
+            </div>
+          </div>
+          <!-- 第5名 -->
+          <div style="background:#fafafa;border:1px solid #eee;border-radius:16px;padding:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="position:relative;">
+                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#4a1942,#c77dff);display:flex;align-items:center;justify-content:center;font-size:24px;">📚</div>
+                <div style="position:absolute;bottom:-2px;right:-2px;background:#888;color:#fff;font-size:9px;font-weight:800;border-radius:99px;padding:1px 5px;">#5</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:700;color:#2c2c2c;">慢读龚滩·书简</div>
+                <div style="font-size:11px;color:#888;margin-top:2px;">📍 旅居 <b>9天</b> · 独立研究者</div>
+                <p style="font-size:11px;color:#666;margin-top:5px;line-height:1.6;">"在龚滩读完了《乌江志》，正在整理古镇的口述历史。"</p>
+              </div>
+            </div>
+            <div style="margin-top:10px;text-align:right;">
+              <button onclick="vote(this,5)" style="display:inline-flex;align-items:center;gap:5px;background:#f5f5f5;color:#555;border:1px solid #e0e0e0;border-radius:99px;padding:7px 16px;font-size:12px;cursor:pointer;">
+                <span>❤️</span><span class="vote-count">398</span>
+              </button>
+            </div>
+          </div>
+          <!-- 提名入口 -->
+          <div style="background:linear-gradient(135deg,#fff8f0,#fffaf5);border:1.5px dashed #f4a261;border-radius:16px;padding:16px;text-align:center;">
+            <div style="font-size:22px;margin-bottom:8px;">✍️</div>
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:6px;">我也在龚滩旅居，想上榜！</div>
+            <p style="font-size:12px;color:#888;line-height:1.6;margin-bottom:12px;">旅居7天以上、有内容创作或深度故事，即可申请提名红榜</p>
+            <button style="background:linear-gradient(90deg,#e07b39,#f4a261);color:#fff;border:none;border-radius:99px;padding:10px 28px;font-size:13px;font-weight:700;cursor:pointer;">申请提名</button>
+          </div>
+          <div style="height:20px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 非遗详情（通用动态内容）===== -->
+    <div id="modal-heritage" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-heritage')"></div>
+      <div style="position:relative;width:390px;max-height:90vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div id="heritage-header" style="padding:18px 20px 14px;background:linear-gradient(135deg,#1b4332,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div id="heritage-title" style="font-size:16px;font-weight:800;">非遗详情</div>
+              <div id="heritage-subtitle" style="font-size:11px;opacity:.8;margin-top:3px;"></div>
+            </div>
+            <button onclick="closeModal('modal-heritage')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:32px;">×</button>
+          </div>
+        </div>
+        <div id="heritage-body" style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 天气详情 ===== -->
+    <div id="modal-weather" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-weather')"></div>
+      <div style="position:relative;width:390px;max-height:80vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#1e6f50,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">🌤️ 龚滩天气详情</div>
+            <button onclick="closeModal('modal-weather')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;">
+          <div style="text-align:center;padding:10px 0 16px;">
+            <div style="font-size:52px;font-weight:200;">23°C</div>
+            <div style="font-size:14px;color:#555;margin-top:4px;">☀️ 晴 · 微风 2级</div>
+            <div style="font-size:12px;color:#888;margin-top:4px;">体感温度 25°C · 紫外线 中等</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div style="background:#f8f8f8;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:10px;color:#888;">湿度</div>
+              <div style="font-size:18px;font-weight:700;color:#2c2c2c;margin-top:4px;">65%</div>
+            </div>
+            <div style="background:#f8f8f8;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:10px;color:#888;">能见度</div>
+              <div style="font-size:18px;font-weight:700;color:#2c2c2c;margin-top:4px;">12km</div>
+            </div>
+            <div style="background:#f8f8f8;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:10px;color:#888;">日落</div>
+              <div style="font-size:18px;font-weight:700;color:#e07b39;margin-top:4px;">19:32</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:10px;">未来3天预报</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13px;">
+                <span>明天</span><span>⛅ 多云</span><span>21° / 28°</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13px;">
+                <span>后天</span><span>🌧️ 小雨</span><span>19° / 24°</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:13px;">
+                <span>大后天</span><span>☀️ 晴</span><span>20° / 27°</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:16px;background:#f0faf5;border-radius:12px;padding:12px;font-size:12px;color:#2d6a4f;line-height:1.7;">
+            🎒 出行建议：今天天气晴好，适合户外活动。建议穿轻薄衣物，携带遮阳帽和防晒霜。傍晚后气温下降，可备薄外套。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 乌江状态详情 ===== -->
+    <div id="modal-river" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-river')"></div>
+      <div style="position:relative;width:390px;max-height:80vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#1e3a5f,#2ec4b6);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">🌊 乌江景观实时状态</div>
+            <button onclick="closeModal('modal-river')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:#f8f8f8;border-radius:12px;padding:14px;text-align:center;">
+              <div style="font-size:10px;color:#888;">当前水位</div>
+              <div style="font-size:20px;font-weight:800;color:#1e3a5f;margin-top:4px;">213.5m</div>
+              <div style="font-size:10px;color:#52b788;margin-top:2px;">● 正常范围</div>
+            </div>
+            <div style="background:#f8f8f8;border-radius:12px;padding:14px;text-align:center;">
+              <div style="font-size:10px;color:#888;">江水温度</div>
+              <div style="font-size:20px;font-weight:800;color:#1e3a5f;margin-top:4px;">18°C</div>
+              <div style="font-size:10px;color:#888;margin-top:2px;">适合亲水活动</div>
+            </div>
+          </div>
+          <div style="background:#f8f8f8;border-radius:12px;padding:14px;">
+            <div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:8px;">游船运营信息</div>
+            <div style="font-size:12px;color:#555;line-height:2;">
+              🛶 竹筏观光：09:00 - 17:00（每小时一班）<br>
+              🚢 画舫游船：10:00 / 14:00 / 16:00<br>
+              🌙 夜游灯光船：20:00 / 20:30 / 21:00<br>
+              💰 票价：竹筏¥68 · 画舫¥128 · 夜游¥168
+            </div>
+          </div>
+          <div style="background:#fff8f0;border-radius:12px;padding:12px;border-left:3px solid #e07b39;">
+            <div style="font-size:12px;color:#7f4f24;line-height:1.7;">⚠️ 安全提示：乌江水深流急，请勿在非指定区域下水。游船请全程穿好救生衣，儿童需成人陪同。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 活动预告详情 ===== -->
+    <div id="modal-activity" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-activity')"></div>
+      <div style="position:relative;width:390px;max-height:85vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#b5451b,#e07b39);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">📆 今日活动详情</div>
+            <button onclick="closeModal('modal-activity')" style="background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;">
+          <div style="border-left:3px solid #2d6a4f;background:#f0faf5;border-radius:0 12px 12px 0;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:15px;font-weight:700;color:#2c2c2c;">💃 土家摆手舞</span>
+              <span style="background:#d8f3dc;color:#2d6a4f;font-size:10px;padding:3px 8px;border-radius:99px;">免费</span>
+            </div>
+            <div style="font-size:12px;color:#888;margin-top:6px;line-height:1.7;">
+              📍 古码头广场<br>
+              ⏰ 10:00 - 10:40<br>
+              📝 由土家族非遗传承人带领，游客可现场参与学习摆手舞基本动作，感受土家族热情。
+            </div>
+          </div>
+          <div style="border-left:3px solid #e07b39;background:#fff8f0;border-radius:0 12px 12px 0;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:15px;font-weight:700;color:#2c2c2c;">🧵 苗绣非遗体验课</span>
+              <span style="background:#fff0e6;color:#e07b39;font-size:10px;padding:3px 8px;border-radius:99px;">需预约</span>
+            </div>
+            <div style="font-size:12px;color:#888;margin-top:6px;line-height:1.7;">
+              📍 非遗文化体验馆（2楼）<br>
+              ⏰ 15:00 - 16:30<br>
+              📝 限20人，由苗绣传承人现场教学，体验基础刺绣技法，完成作品可带走。费用¥58/人。
+            </div>
+            <button style="margin-top:10px;background:#e07b39;color:#fff;border:none;border-radius:99px;padding:8px 20px;font-size:12px;font-weight:600;cursor:pointer;">立即预约</button>
+          </div>
+          <div style="border-left:3px solid #1e3a5f;background:#f0f4ff;border-radius:0 12px 12px 0;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:15px;font-weight:700;color:#2c2c2c;">🌙 乌江夜游·灯光秀</span>
+              <span style="background:#e0f4fd;color:#1e3a5f;font-size:10px;padding:3px 8px;border-radius:99px;">购票</span>
+            </div>
+            <div style="font-size:12px;color:#888;margin-top:6px;line-height:1.7;">
+              📍 古码头登船<br>
+              ⏰ 20:00 - 21:00（共3班）<br>
+              📝 乘画舫夜游乌江，欣赏两岸灯光秀，全程约40分钟。含非遗面具阳戏水上表演。
+            </div>
+            <button style="margin-top:10px;background:#1e3a5f;color:#fff;border:none;border-radius:99px;padding:8px 20px;font-size:12px;font-weight:600;cursor:pointer;">购买门票 ¥168</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 照片大图查看 ===== -->
+    <div id="modal-photo-view" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:center;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);" onclick="closeModal('modal-photo-view')"></div>
+      <div style="position:relative;width:340px;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.4);">
+        <div id="photo-view-img" style="width:100%;aspect-ratio:1;background:#333;"></div>
+        <div id="photo-view-caption" style="padding:12px 16px;color:#fff;font-size:14px;font-weight:600;text-align:center;background:rgba(0,0,0,.6);"></div>
+        <button onclick="closeModal('modal-photo-view')" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+        <button onclick="toggleFavPhoto()" id="photo-fav-btn" style="position:absolute;bottom:50px;right:10px;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;">🤍</button>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 服务详情 ===== -->
+    <div id="modal-svc" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-svc')"></div>
+      <div style="position:relative;width:390px;max-height:85vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#2d6a4f,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">🛎️ 度假服务详情</div>
+            <button onclick="closeModal('modal-svc')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:13px;color:#888;line-height:1.6;">点击下方服务查看详情、价格及预约入口：</div>
+          <div onclick="openSvcDetailModal(0)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🗺️</span><div><div style="font-size:13px;font-weight:600;">智能行程规划</div><div style="font-size:11px;color:#888;">AI一键生成1/2/3天定制路线</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(1)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🏨</span><div><div style="font-size:13px;font-weight:600;">民宿酒店预订</div><div style="font-size:11px;color:#888;">吊脚楼/崖景/水景等特色住宿</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(2)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🛶</span><div><div style="font-size:13px;font-weight:600;">乌江游船观光</div><div style="font-size:11px;color:#888;">竹筏/画舫/夜游三种体验</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(3)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🌙</span><div><div style="font-size:13px;font-weight:600;">夜游项目</div><div style="font-size:11px;color:#888;">灯光秀/夜市/非遗水上表演</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(4)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🎨</span><div><div style="font-size:13px;font-weight:600;">非遗体验课</div><div style="font-size:11px;color:#888;">苗绣/土陶/木雕/阳戏等手工体验</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(5)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🍜</span><div><div style="font-size:13px;font-weight:600;">特色餐饮推荐</div><div style="font-size:11px;color:#888;">土家菜/乌江鱼/芥菜豆腐等</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(6)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🚌</span><div><div style="font-size:13px;font-weight:600;">景区直通车</div><div style="font-size:11px;color:#888;">酉阳/重庆/黔江多线接驳</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(7)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🅿️</span><div><div style="font-size:13px;font-weight:600;">停车预约</div><div style="font-size:11px;color:#888;">在线预约车位，避开拥堵高峰</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div onclick="openSvcDetailModal(8)" style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;"><span style="font-size:20px;">🆘</span><div><div style="font-size:13px;font-weight:600;">紧急求助</div><div style="font-size:11px;color:#888;">一键呼叫景区救援/医疗/报警</div></div><span style="margin-left:auto;color:#ccc;">›</span></div>
+          <div id="svc-detail-panel" style="display:none;margin-top:6px;background:#fff;border:1.5px solid #e0e0e0;border-radius:14px;padding:16px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 民宿详情 ===== -->
+    <div id="modal-hotel" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-hotel')"></div>
+      <div style="position:relative;width:390px;max-height:90vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#7f4f24,#e07b39);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div id="hotel-modal-title" style="font-size:16px;font-weight:800;">民宿详情</div>
+              <div id="hotel-modal-sub" style="font-size:11px;opacity:.85;margin-top:3px;"></div>
+            </div>
+            <button onclick="closeModal('modal-hotel')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div id="hotel-modal-body" style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 预订表单 ===== -->
+    <div id="modal-book" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-book')"></div>
+      <div style="position:relative;width:390px;max-height:85vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#2d6a4f,#52b788);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">📋 在线预订</div>
+            <button onclick="closeModal('modal-book')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;">入住日期</div><input type="date" style="width:100%;border:1.5px solid #e0e0e0;border-radius:10px;padding:10px;font-size:14px;outline:none;"></div>
+          <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;">退房日期</div><input type="date" style="width:100%;border:1.5px solid #e0e0e0;border-radius:10px;padding:10px;font-size:14px;outline:none;"></div>
+          <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;">房间数量</div><select style="width:100%;border:1.5px solid #e0e0e0;border-radius:10px;padding:10px;font-size:14px;outline:none;"><option>1间</option><option>2间</option><option>3间</option></select></div>
+          <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;">联系电话</div><input type="tel" placeholder="请输入手机号" style="width:100%;border:1.5px solid #e0e0e0;border-radius:10px;padding:10px;font-size:14px;outline:none;"></div>
+          <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;">特殊需求</div><textarea placeholder="如：高楼层、无烟房、加床等" style="width:100%;height:70px;border:1.5px solid #e0e0e0;border-radius:10px;padding:10px;font-size:13px;resize:none;outline:none;"></textarea></div>
+          <button onclick="submitBooking()" style="width:100%;background:#2d6a4f;color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;">确认预订</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 个人中心菜单弹窗（通用） ===== -->
+    <div id="modal-pmenu" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-pmenu')"></div>
+      <div style="position:relative;width:390px;max-height:80vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div id="pmenu-header" style="padding:18px 20px 14px;background:linear-gradient(135deg,#2d6a4f,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div id="pmenu-title" style="font-size:16px;font-weight:800;"></div>
+            <button onclick="closeModal('modal-pmenu')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div id="pmenu-body" style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 古镇故事地图详情 ===== -->
+    <div id="modal-storymap" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-storymap')"></div>
+      <div style="position:relative;width:390px;max-height:85vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">🗺️ 古镇故事地图</div>
+            <button onclick="closeModal('modal-storymap')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:#f0faf5;border-radius:12px;padding:12px;font-size:12px;color:#2d6a4f;line-height:1.7;">🗺️ 古镇故事地图标注了龚滩18个核心景点，每个景点配备历史故事、语音讲解和老照片对比。长按地图标记可收藏。</div>
+          <div style="display:flex;flex-direction:column;gap:10px;" id="mapspot-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: AR导览 ===== -->
+    <div id="modal-ar" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-ar')"></div>
+      <div style="position:relative;width:390px;max-height:80vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#4a1942,#c77dff);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:16px;font-weight:800;">📸 AR实景导览</div>
+            <button onclick="closeModal('modal-ar')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,#1a1a2e,#4a1942);border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
+            <div style="font-size:48px;">📱</div>
+            <div style="color:#fff;font-size:14px;font-weight:600;">打开手机相机即可体验</div>
+            <div style="color:rgba(255,255,255,.7);font-size:12px;">扫描古镇建筑，自动识别并弹出历史信息</div>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:#2c2c2c;">✨ AR导览功能说明</div>
+          <div style="font-size:12px;color:#555;line-height:1.8;">
+            1️⃣ 打开手机相机，对准古镇建筑<br>
+            2️⃣ AI自动识别建筑类型，弹出历史信息卡<br>
+            3️⃣ 可查看该建筑不同年代的老照片（增强实境叠加）<br>
+            4️⃣ 支持语音讲解，共12种语言<br>
+            5️⃣ 拍照打卡自动添加AR滤镜和水印
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="background:#f8f0ff;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:20px;">🏛️</div>
+              <div style="font-size:12px;font-weight:600;margin-top:4px;">建筑识别</div>
+              <div style="font-size:10px;color:#888;">18处景点</div>
+            </div>
+            <div style="background:#f0f8ff;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:20px;">🌍</div>
+              <div style="font-size:12px;font-weight:600;margin-top:4px;">多语言</div>
+              <div style="font-size:10px;color:#888;">12种语言</div>
+            </div>
+            <div style="background:#fff8f0;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:20px;">📸</div>
+              <div style="font-size:12px;font-weight:600;margin-top:4px;">老照片叠加</div>
+              <div style="font-size:10px;color:#888;">200+张</div>
+            </div>
+            <div style="background:#f0fff8;border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:20px;">🎧</div>
+              <div style="font-size:12px;font-weight:600;margin-top:4px;">语音讲解</div>
+              <div style="font-size:10px;color:#888;">18段</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 演出日历 ===== -->
+    <div id="modal-calendar" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-calendar')"></div>
+      <div style="position:relative;width:390px;max-height:90vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:18px 20px 14px;background:linear-gradient(135deg,#b5451b,#e07b39);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">📆 演出活动日历</div>
+              <div style="font-size:11px;opacity:.85;margin-top:3px;">选择日期查看当天演出安排</div>
+            </div>
+            <button onclick="closeModal('modal-calendar')" style="background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <!-- 月份导航 -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f0f0f0;flex-shrink:0;">
+          <button onclick="changeCalMonth(-1)" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px 8px;">‹</button>
+          <span id="cal-month-label" style="font-size:15px;font-weight:700;color:#2c2c2c;">2026年5月</span>
+          <button onclick="changeCalMonth(1)" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px 8px;">›</button>
+        </div>
+        <!-- 星期头 -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);padding:0 16px;text-align:center;">
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">日</div>
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">一</div>
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">二</div>
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">三</div>
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">四</div>
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">五</div>
+          <div style="font-size:11px;color:#aaa;padding:6px 0;">六</div>
+        </div>
+        <!-- 日期网格 -->
+        <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);padding:0 16px 10px;gap:4px;flex-shrink:0;">
+        </div>
+        <!-- 选中日期的演出 -->
+        <div style="border-top:1px solid #f0f0f0;padding:14px 16px;overflow-y:auto;flex:1;">
+          <div id="cal-event-title" style="font-size:14px;font-weight:700;color:#2c2c2c;margin-bottom:10px;">5月21日 演出安排</div>
+          <div id="cal-events" style="display:flex;flex-direction:column;gap:10px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 行程景点详情 ===== -->
+    <div id="modal-itin-spot" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:999;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-itin-spot')"></div>
+      <div style="position:relative;width:390px;max-height:80vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div id="itin-spot-header" style="padding:18px 20px 14px;background:linear-gradient(135deg,#1b4332,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div id="itin-spot-title" style="font-size:16px;font-weight:800;"></div>
+            <button onclick="closeModal('modal-itin-spot')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div id="itin-spot-body" style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL: 服务详情（每个项目可点击进详情）===== -->
+    <div id="modal-svc-detail" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;justify-content:center;align-items:flex-end;">
+      <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);" onclick="closeModal('modal-svc-detail')"></div>
+      <div style="position:relative;width:390px;max-height:85vh;background:#fff;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;">
+        <div id="svc-detail-header" style="padding:18px 20px 14px;background:linear-gradient(135deg,#2d6a4f,#40916c);color:#fff;flex-shrink:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div id="svc-detail-title" style="font-size:16px;font-weight:800;">服务详情</div>
+            <button onclick="closeModal('modal-svc-detail')" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div id="svc-detail-body" style="overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;">
+          <!-- JS动态填充 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE PAGE ===== -->
+    <div class="page" id="page-profile">
+      <div class="profile-hero">
+        <div class="avatar">👤</div>
+        <div class="profile-info">
+          <h3>点击登录</h3>
+          <p>登录后享受完整度假服务</p>
+        </div>
+      </div>
+      <div class="points-card">
+        <div>
+          <div class="pt-num">0</div>
+          <div class="pt-label">积分</div>
+        </div>
+        <div class="pt-divider"></div>
+        <div>
+          <div class="pt-num">0</div>
+          <div class="pt-label">优惠券</div>
+        </div>
+        <div class="pt-divider"></div>
+        <div>
+          <div class="pt-num">0</div>
+          <div class="pt-label">打卡点</div>
+        </div>
+        <div class="pt-divider"></div>
+        <div>
+          <div class="pt-num">0</div>
+          <div class="pt-label">收藏</div>
+        </div>
+      </div>
+
+      <div class="order-section">
+        <h4>我的订单 <a href="#">全部订单 ›</a></h4>
+        <div class="order-types">
+          <div class="ot-item" onclick="openModal('modal-order')" style="cursor:pointer;">
+            <div class="ot-icon">⏳</div>
+            <span>待付款</span>
+          </div>
+          <div class="ot-item" onclick="openModal('modal-order')" style="cursor:pointer;">
+            <div class="ot-icon">✅</div>
+            <span>待出行</span>
+          </div>
+          <div class="ot-item" onclick="openModal('modal-order')" style="cursor:pointer;">
+            <div class="ot-icon">📦</div>
+            <span>已完成</span>
+          </div>
+          <div class="ot-item" onclick="openModal('modal-order')" style="cursor:pointer;">
+            <div class="ot-icon">↩️</div>
+            <span>售后/退款</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Points Exchange -->
+      <div style="margin:10px 16px 0;background:#fff;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);">
+        <div style="font-size:14px;font-weight:600;margin-bottom:12px;">🎁 积分兑换</div>
+        <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;">
+          <div onclick="openModal('modal-exchange')" style="flex:0 0 90px;background:var(--cream);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:transform .2s;">
+            <div style="font-size:24px">🎫</div>
+            <div style="font-size:11px;margin-top:4px;">优惠券</div>
+            <div style="font-size:10px;color:var(--orange)">50积分</div>
+          </div>
+          <div onclick="openModal('modal-exchange')" style="flex:0 0 90px;background:var(--cream);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:transform .2s;">
+            <div style="font-size:24px">🧵</div>
+            <div style="font-size:11px;margin-top:4px;">非遗体验</div>
+            <div style="font-size:10px;color:var(--orange)">200积分</div>
+          </div>
+          <div onclick="openModal('modal-exchange')" style="flex:0 0 90px;background:var(--cream);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:transform .2s;">
+            <div style="font-size:24px">🛍️</div>
+            <div style="font-size:11px;margin-top:4px;">文创礼品</div>
+            <div style="font-size:10px;color:var(--orange)">300积分</div>
+          </div>
+          <div onclick="openModal('modal-exchange')" style="flex:0 0 90px;background:var(--cream);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:transform .2s;">
+            <div style="font-size:24px">🏅</div>
+            <div style="font-size:11px;margin-top:4px;">纪念徽章</div>
+            <div style="font-size:10px;color:var(--orange)">100积分</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="openModal('modal-journal')">
+          <div class="menu-icon" style="background:#d8f3dc">📝</div>
+          <span class="label">我的游记</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="openModal('modal-fav')">
+          <div class="menu-icon" style="background:#fff0e6">⭐</div>
+          <span class="label">我的收藏</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="openModal('modal-checkin')">
+          <div class="menu-icon" style="background:#e0f4fd">📍</div>
+          <span class="label">打卡记录</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="openModal('modal-notice')">
+          <div class="menu-icon" style="background:#fce4ec">🔔</div>
+          <span class="label">消息通知</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="openModal('modal-service')">
+          <div class="menu-icon" style="background:#f3e5f5">🎧</div>
+          <span class="label">客服与反馈</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="menu-item" onclick="openModal('modal-settings')">
+          <div class="menu-icon" style="background:#fff9e6">⚙️</div>
+          <span class="label">设置</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+      <div class="page-space"></div>
+    </div>
+
+  </div><!-- end scroll-content -->
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">首页</span>
+    </div>
+    <div class="nav-item" id="nav-service" onclick="switchTab('service')">
+      <span class="nav-icon">🛎️</span>
+      <span class="nav-label">度假服务</span>
+    </div>
+    <div class="nav-item" id="nav-culture" onclick="switchTab('culture')">
+      <span class="nav-icon">🏛️</span>
+      <span class="nav-label">文化龚滩</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">个人中心</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 搜索面板 ===== -->
+<div class="search-panel" id="searchPanel">
+  <div class="search-panel-header">
+    <input type="text" id="searchInput" placeholder="搜索景点、民宿、活动、美食…" autocomplete="off" />
+    <button class="sp-cancel" onclick="closeSearchPanel()">取消</button>
+  </div>
+  <div class="search-panel-body" id="searchBody">
+    <!-- JS动态填充 -->
+  </div>
+</div>
+
+<script>
+// ===== 搜索系统 =====
+const searchDatabase = [
+  // -- 景点 --
+  {name:'西秦会馆', emoji:'🏛️', cat:'景点', desc:'清代陕西商人会馆，古镇博物馆', action:"openMapSpot('西秦会馆')"},
+  {name:'古码头', emoji:'⛵', cat:'景点', desc:'明代古码头，乌江水运枢纽遗址', action:"openMapSpot('古码头')"},
+  {name:'吊脚楼群', emoji:'🏘️', cat:'景点', desc:'200余栋沿江吊脚楼，摄影打卡圣地', action:"openMapSpot('吊脚楼群')"},
+  {name:'石板老街', emoji:'🛍️', cat:'景点', desc:'青石铺路，非遗文创商铺林立', action:"switchTab('culture')"},
+  {name:'非遗体验点', emoji:'🎨', cat:'景点', desc:'苗绣/土陶/木雕等非遗手工体验', action:"switchTab('culture')"},
+  {name:'乌江观景台', emoji:'📸', cat:'景点', desc:'半山观景台，俯瞰乌江峡谷全景', action:"switchTab('culture')"},
+  {name:'冉家院子', emoji:'🏠', cat:'景点', desc:'土家族传统民居代表，清代木雕门窗', action:"switchTab('culture')"},
+  {name:'桃花源', emoji:'🌺', cat:'景点', desc:'酉阳桃花源，陶渊明笔下的世外桃源', action:"switchTab('service')"},
+
+  // -- 民宿 --
+  {name:'乌江崖居·吊脚楼客栈', emoji:'🏨', cat:'民宿', desc:'江景房 · 古风 · ¥368/晚起', action:"switchTab('service')"},
+  {name:'龚滩隐舍·悬崖院落', emoji:'🏨', cat:'民宿', desc:'崖景 · 亲子 · ¥528/晚起', action:"switchTab('service')"},
+  {name:'古镇渔家·水岸观景', emoji:'🏨', cat:'民宿', desc:'水景 · 钓鱼体验 · ¥288/晚起', action:"switchTab('service')"},
+
+  // -- 演出/活动 --
+  {name:'土家摆手舞', emoji:'💃', cat:'演出活动', desc:'码头广场 · 免费参与互动', action:"openModal('modal-activity')"},
+  {name:'苗绣非遗体验课', emoji:'🧵', cat:'演出活动', desc:'非遗馆 · ¥58/人 · 需预约', action:"openModal('modal-activity')"},
+  {name:'乌江夜游灯光秀', emoji:'🌙', cat:'演出活动', desc:'画舫夜游 · ¥168 · 含水上阳戏', action:"openModal('modal-activity')"},
+  {name:'面具阳戏水上表演', emoji:'🎭', cat:'演出活动', desc:'古码头水上表演 · 每周六晚', action:"openModal('modal-activity')"},
+  {name:'篝火晚会', emoji:'🔥', cat:'演出活动', desc:'码头广场 · 免费参与', action:"openModal('modal-activity')"},
+  {name:'土陶体验课', emoji:'🏺', cat:'演出活动', desc:'陶艺馆 · ¥38/人', action:"openModal('modal-activity')"},
+  {name:'木雕手工体验', emoji:'🪵', cat:'演出活动', desc:'非遗馆 · ¥68/人', action:"openModal('modal-activity')"},
+  {name:'非遗市集', emoji:'🎪', cat:'演出活动', desc:'石板老街 · 免费逛', action:"openModal('modal-activity')"},
+  {name:'国画写生课', emoji:'🖌️', cat:'演出活动', desc:'古码头写生 · 需预约', action:"openModal('modal-activity')"},
+  {name:'土家婚俗表演', emoji:'💒', cat:'演出活动', desc:'传统婚俗互动演出', action:"openModal('modal-activity')"},
+
+  // -- 美食 --
+  {name:'芥菜豆腐', emoji:'🍜', cat:'美食', desc:'龚滩特色 · ¥18', action:"switchTab('culture')"},
+  {name:'土家腊肉', emoji:'🥓', cat:'美食', desc:'土家族传统腌制 · ¥38', action:"switchTab('culture')"},
+  {name:'乌江鱼', emoji:'🐟', cat:'美食', desc:'酸汤鱼/烤鱼 · ¥58起', action:"switchTab('culture')"},
+  {name:'绿豆粉', emoji:'🥣', cat:'美食', desc:'龚滩小吃 · ¥8', action:"switchTab('culture')"},
+  {name:'油茶汤', emoji:'🍵', cat:'美食', desc:'土家特色饮品 · ¥5', action:"switchTab('culture')"},
+  {name:'龚滩豆干', emoji:'🫘', cat:'美食', desc:'特产伴手礼 · ¥15/包', action:"switchTab('culture')"},
+
+  // -- 非遗文化 --
+  {name:'土家苗绣', emoji:'🧵', cat:'非遗文化', desc:'国家级非物质文化遗产', action:"showHeritage('embroidery')"},
+  {name:'摆手舞文化', emoji:'💃', cat:'非遗文化', desc:'国家级非遗 · 土家族传统舞蹈', action:"showHeritage('dance')"},
+  {name:'酉阳面具阳戏', emoji:'🎭', cat:'非遗文化', desc:'重庆市级非遗 · 300年历史', action:"showHeritage('opera')"},
+  {name:'乌江船工号子', emoji:'🎵', cat:'非遗文化', desc:'非遗民间音乐 · 活化石', action:"showHeritage('music')"},
+  {name:'土陶制作', emoji:'🏺', cat:'非遗文化', desc:'清代传统陶艺 · 手工拉坯', action:"showHeritage('pottery')"},
+
+  // -- 度假服务 --
+  {name:'智能行程规划', emoji:'🗺️', cat:'度假服务', desc:'1天/2天/3天路线推荐', action:"switchTab('service')"},
+  {name:'乌江游船', emoji:'🛶', cat:'度假服务', desc:'水上风光游 · 日游/夜游', action:"openModal('modal-svc')"},
+  {name:'夜游项目', emoji:'🌙', cat:'度假服务', desc:'灯光秀/夜市/水上表演', action:"openModal('modal-svc')"},
+  {name:'景区直通车', emoji:'🚌', cat:'度假服务', desc:'便捷接驳服务', action:"openModal('modal-svc')"},
+  {name:'停车预约', emoji:'🅿️', cat:'度假服务', desc:'提前预约避开拥堵', action:"openModal('modal-svc')"},
+  {name:'行程对比', emoji:'📊', cat:'度假服务', desc:'对比不同路线方案', action:"openModal('modal-compare')"},
+  {name:'攻略建议', emoji:'💡', cat:'度假服务', desc:'游玩攻略和推荐', action:"openModal('modal-suggest')"},
+
+  // -- 游记 --
+  {name:'吊脚楼群打卡', emoji:'📸', cat:'游记', desc:'热门拍照打卡点', action:"openModal('modal-photo1')"},
+  {name:'乌江日出', emoji:'🌅', cat:'游记', desc:'绝美乌江日出摄影', action:"openModal('modal-photo2')"},
+  {name:'古码头拍照', emoji:'⛵', cat:'游记', desc:'水运枢纽遗址打卡', action:"openModal('modal-photo3')"},
+  {name:'非遗花市', emoji:'🌺', cat:'游记', desc:'非遗文创集市', action:"openModal('modal-photo4')"},
+  {name:'石板老街逛街', emoji:'🛍️', cat:'游记', desc:'网红老街漫步', action:"openModal('modal-photo5')"},
+
+  // -- 实用信息 --
+  {name:'天气情况', emoji:'🌤️', cat:'实用信息', desc:'实时天气 · 穿衣建议', action:"openModal('modal-weather')"},
+  {name:'乌江水位', emoji:'🌊', cat:'实用信息', desc:'实时水位 · 游船参考', action:"openModal('modal-river')"},
+  {name:'演出日历', emoji:'📆', cat:'实用信息', desc:'查看每日演出安排', action:"openModal('modal-calendar')"},
+  {name:'AR导览', emoji:'📱', cat:'实用信息', desc:'手机AR实时导览', action:"openModal('modal-ar')"}
+];
+
+const hotSearchTags = ['西秦会馆','吊脚楼','夜游灯光秀','摆手舞','苗绣','民宿','乌江鱼','行程规划','桃花源','非遗'];
+
+let searchHistory = JSON.parse(localStorage.getItem('gongtan_search_history') || '[]');
+
+function openSearchPanel() {
+  const panel = document.getElementById('searchPanel');
+  panel.classList.add('active');
+  document.getElementById('searchInput').value = '';
+  renderSearchDefault();
+  setTimeout(function(){ document.getElementById('searchInput').focus(); }, 100);
+}
+
+function closeSearchPanel() {
+  document.getElementById('searchPanel').classList.remove('active');
+  document.getElementById('searchInput').blur();
+}
+
+function renderSearchDefault() {
+  var body = document.getElementById('searchBody');
+  var html = '';
+  if (searchHistory.length > 0) {
+    html += '<div class="search-history-wrap">';
+    html += '<div class="search-history-header"><span class="search-hot-title">🔍 搜索历史</span><button class="search-history-clear" onclick="clearSearchHistory()">清空</button></div>';
+    html += '<div class="search-hot-tags">';
+    searchHistory.forEach(function(h) {
+      html += '<button class="search-hot-tag" onclick="doSearch(\'' + h.replace(/'/g,"\\'") + '\')">' + h + '</button>';
+    });
+    html += '</div></div>';
+  }
+  html += '<div class="search-hot-title">🔥 热门搜索</div>';
+  html += '<div class="search-hot-tags">';
+  hotSearchTags.forEach(function(t) {
+    html += '<button class="search-hot-tag" onclick="doSearch(\'' + t + '\')">' + t + '</button>';
+  });
+  html += '</div>';
+  var cats = [];
+  searchDatabase.forEach(function(s) { if (cats.indexOf(s.cat) === -1) cats.push(s.cat); });
+  html += '<div class="search-hot-title" style="margin-top:24px;">📂 分类浏览</div>';
+  cats.forEach(function(cat) {
+    var items = searchDatabase.filter(function(s){ return s.cat === cat; });
+    html += '<div class="search-result-section"><div class="search-result-cat">' + cat + '</div>';
+    items.slice(0, 4).forEach(function(item) {
+      var bgColor = cat === '景点' ? '#e0f4fd' : cat === '民宿' ? '#fff0e6' : cat === '演出活动' ? '#fce4ec' : cat === '美食' ? '#fff9e6' : cat === '非遗文化' ? '#f3e5f5' : '#f0f8f4';
+      html += '<div class="search-result-item" onclick="execSearchAction(\'' + item.action.replace(/'/g, "\\'") + '\',\'' + item.name.replace(/'/g, "\\'") + '\')">';
+      html += '<div class="search-result-icon" style="background:' + bgColor + ';">' + item.emoji + '</div>';
+      html += '<div class="search-result-info"><div class="search-result-name">' + item.name + '</div><div class="search-result-desc">' + item.desc + '</div></div>';
+      html += '<span class="search-result-arrow">›</span></div>';
+    });
+    if (items.length > 4) {
+      html += '<div style="text-align:center;padding:8px;font-size:12px;color:var(--green);cursor:pointer;" onclick="doSearch(\'' + cat + '\')">查看全部' + cat + ' ›</div>';
+    }
+    html += '</div>';
+  });
+  body.innerHTML = html;
+}
+
+function doSearch(keyword) {
+  document.getElementById('searchInput').value = keyword;
+  renderSearchResults(keyword);
+}
+
+function clearSearchHistory() {
+  searchHistory = [];
+  localStorage.removeItem('gongtan_search_history');
+  renderSearchDefault();
+}
+
+function renderSearchResults(query) {
+  var body = document.getElementById('searchBody');
+  if (!query.trim()) { renderSearchDefault(); return; }
+  var q = query.toLowerCase().trim();
+  var results = searchDatabase.filter(function(item) {
+    return item.name.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1 || item.cat.toLowerCase().indexOf(q) !== -1;
+  });
+  if (results.length === 0) {
+    body.innerHTML = '<div class="search-empty"><div style="font-size:40px;margin-bottom:12px;">🔍</div>没有找到"' + query + '"相关结果<br><span style="font-size:12px;color:#bbb;">试试其他关键词吧</span></div>';
+    return;
+  }
+  searchHistory = searchHistory.filter(function(h){ return h !== query; });
+  searchHistory.unshift(query);
+  if (searchHistory.length > 10) searchHistory = searchHistory.slice(0, 10);
+  localStorage.setItem('gongtan_search_history', JSON.stringify(searchHistory));
+  var html = '';
+  var cats = [];
+  results.forEach(function(s){ if(cats.indexOf(s.cat)===-1) cats.push(s.cat); });
+  cats.forEach(function(cat) {
+    var items = results.filter(function(s){ return s.cat === cat; });
+    html += '<div class="search-result-section"><div class="search-result-cat">' + cat + '（' + items.length + '）</div>';
+    items.forEach(function(item) {
+      var bgColor = cat === '景点' ? '#e0f4fd' : cat === '民宿' ? '#fff0e6' : cat === '演出活动' ? '#fce4ec' : cat === '美食' ? '#fff9e6' : cat === '非遗文化' ? '#f3e5f5' : '#f0f8f4';
+      var nameHtml = highlightMatch(item.name, q);
+      html += '<div class="search-result-item" onclick="execSearchAction(\'' + item.action.replace(/'/g, "\\'") + '\',\'' + item.name.replace(/'/g, "\\'") + '\')">';
+      html += '<div class="search-result-icon" style="background:' + bgColor + ';">' + item.emoji + '</div>';
+      html += '<div class="search-result-info"><div class="search-result-name">' + nameHtml + '</div><div class="search-result-desc">' + item.desc + '</div></div>';
+      html += '<span class="search-result-arrow">›</span></div>';
+    });
+    html += '</div>';
+  });
+  body.innerHTML = html;
+}
+
+function highlightMatch(text, query) {
+  if (!query) return text;
+  var idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return text.substring(0, idx) + '<span style="color:var(--green);">' + text.substring(idx, idx + query.length) + '</span>' + text.substring(idx + query.length);
+}
+
+function execSearchAction(action, name) {
+  closeSearchPanel();
+  setTimeout(function(){ eval(action); }, 50);
+}
+
+// 搜索输入监听
+document.addEventListener('DOMContentLoaded', function() {
+  var input = document.getElementById('searchInput');
+  var debounceTimer;
+  input.addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function() {
+      renderSearchResults(input.value);
+    }, 200);
+  });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      renderSearchResults(input.value);
+    }
+  });
+});
+
+// Tab switch
+function switchTab(tab) {
+  ['home','service','culture','profile'].forEach(t => {
+    document.getElementById('page-' + t).classList.remove('active');
+    document.getElementById('nav-' + t).classList.remove('active');
+  });
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  document.getElementById('scrollContent').scrollTop = 0;
+}
+
+// Banner auto-play
+let bannerIdx = 0;
+const track = document.getElementById('bannerTrack');
+const dots = document.querySelectorAll('#bannerDots span');
+
+function goSlide(n) {
+  bannerIdx = n % 4;
+  track.style.transform = `translateX(-${bannerIdx * 100}%)`;
+  dots.forEach((d,i) => d.classList.toggle('active', i === bannerIdx));
+}
+
+setInterval(() => goSlide(bannerIdx + 1), 3200);
+
+// Touch swipe on banner
+let startX = 0;
+const bannerWrap = document.querySelector('.banner-wrap');
+bannerWrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+bannerWrap.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  if (dx < -40) goSlide(bannerIdx + 1);
+  else if (dx > 40) goSlide((bannerIdx + 3) % 4);
+});
+
+// ===== MODAL SYSTEM =====
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  // animate in
+  const box = el.querySelector('div:last-child[style*="border-radius"]') || el.children[1];
+  if (box) {
+    box.style.transform = 'translateY(100%)';
+    box.style.transition = 'transform .35s cubic-bezier(.32,1,.52,1)';
+    requestAnimationFrame(() => { box.style.transform = 'translateY(0)'; });
+  }
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const box = el.querySelector('div:last-child[style*="border-radius"]') || el.children[1];
+  if (box) {
+    box.style.transform = 'translateY(100%)';
+    setTimeout(() => {
+      el.style.display = 'none';
+      document.body.style.overflow = '';
+    }, 320);
+  } else {
+    el.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+}
+
+// ===== 建议箱：标签切换 =====
+function toggleTag(btn) {
+  const active = btn.style.background === 'rgb(45, 106, 79)';
+  if (active) {
+    btn.style.background = '#fff';
+    btn.style.color = '#555';
+    btn.style.borderColor = '#ddd';
+  } else {
+    btn.style.background = '#2d6a4f';
+    btn.style.color = '#fff';
+    btn.style.borderColor = '#2d6a4f';
+  }
+}
+
+// ===== 建议箱：评分 =====
+let currentRating = 0;
+function setRating(n) {
+  currentRating = n;
+  const stars = document.querySelectorAll('.star-btn');
+  stars.forEach((s, i) => {
+    s.style.opacity = i < n ? '1' : '0.3';
+    s.style.transform = i < n ? 'scale(1.15)' : 'scale(1)';
+  });
+}
+
+// ===== 建议箱：提交 =====
+function submitSuggest() {
+  const txt = document.getElementById('suggest-text');
+  if (!txt.value.trim()) {
+    txt.style.borderColor = '#e07b39';
+    txt.focus();
+    return;
+  }
+  // 提交成功反馈
+  const btn = event.target;
+  btn.textContent = '✅ 已提交！感谢您的建议';
+  btn.style.background = '#52b788';
+  btn.disabled = true;
+  txt.value = '';
+  txt.style.borderColor = '#e0e0e0';
+  setTimeout(() => {
+    btn.textContent = '📮 提交建议';
+    btn.style.background = 'var(--green)';
+    btn.disabled = false;
+  }, 3000);
+}
+
+// ===== 旅居红榜：月份切换 =====
+function switchMonth(btn, month) {
+  document.querySelectorAll('.month-btn-active').forEach(b => {
+    b.style.background = '#f5f5f5';
+    b.style.color = '#666';
+    b.classList.remove('month-btn-active');
+  });
+  btn.style.background = '#e07b39';
+  btn.style.color = '#fff';
+  btn.classList.add('month-btn-active');
+}
+
+// ===== 旅居红榜：投票 =====
+const voted = new Set();
+function vote(btn, id) {
+  const countEl = btn.querySelector('.vote-count');
+  if (!countEl) return;
+  const numStr = countEl.textContent.replace(/,/g, '');
+  let num = parseInt(numStr);
+  if (voted.has(id)) {
+    // 取消投票
+    voted.delete(id);
+    num--;
+    countEl.textContent = num >= 1000 ? (num/1000).toFixed(1).replace('.0','') + ',' + String(num%1000).padStart(3,'0') : num;
+    btn.style.opacity = '1';
+    btn.title = '';
+  } else {
+    // 投票
+    voted.add(id);
+    num++;
+    countEl.textContent = num >= 1000 ? Math.floor(num/1000) + ',' + String(num%1000).padStart(3,'0') : num;
+    // 心跳动画
+    btn.style.transform = 'scale(1.2)';
+    setTimeout(() => { btn.style.transform = 'scale(1)'; btn.style.transition = 'transform .2s'; }, 200);
+    // 显示气泡提示
+    const tip = document.createElement('div');
+    tip.textContent = '+1 已投票！';
+    tip.style.cssText = 'position:absolute;background:#e07b39;color:#fff;font-size:11px;padding:4px 10px;border-radius:99px;pointer-events:none;white-space:nowrap;transform:translateY(-32px);opacity:1;transition:opacity .5s,transform .5s;z-index:9999;';
+    btn.style.position = 'relative';
+    btn.appendChild(tip);
+    setTimeout(() => { tip.style.opacity = '0'; tip.style.transform = 'translateY(-48px)'; }, 400);
+    setTimeout(() => { tip.remove(); }, 900);
+  }
+}
+
+// ===== 非遗详情数据 =====
+const heritageData = {
+  1: {
+    title: '土家苗绣', subtitle: '国家级非物质文化遗产 · 湘西土家族苗族自治州',
+    img: "url('imgs/Tujia_ethnic_Chinese_woman_dem_2026-05-21T05-52-47.png') center/cover no-repeat",
+    history: '土家苗绣源远流长，可追溯至唐代，是土家族女性世代传承的手工技艺。以丝线在布帛上绣出精美图案，色彩斑斓、针法精巧，兼具装饰与实用功能。2006年被列入第一批国家级非物质文化遗产名录。龚滩古镇作为土家族聚居区，苗绣技艺保存完整，是当地重要的文化符号。',
+    inheritors: ['彭晓慧（国家级传承人，从艺42年）', '冉秀英（省级传承人，创办苗绣工坊）', '陈晓琳（市级传承人，年轻一代代表）'],
+    features: ['色彩以红、黑、蓝为主，寓意吉祥', '图案涵盖花鸟虫鱼、日月星辰', '针法包括平绣、锁绣、盘绣等20余种', '作品可定制：绣片/服饰/装饰画/文创']
+  },
+  2: {
+    title: '摆手舞', subtitle: '国家级非物质文化遗产 · 土家族传统舞蹈',
+    img: "url('imgs/Ancient_Chinese_river_wharf_do_2026-05-21T05-52-45.png') center/cover no-repeat",
+    history: '摆手舞（土家语"舍巴日"）是土家族最隆重的传统祭祀舞蹈，已有千年历史。舞者围成圆圈，在摆手堂前随鼓声起舞，动作模仿农耕、狩猎、战争等生活场景，表达对祖先的敬意和对丰收的祈愿。2008年被列入国家级非遗名录。每年农历正月初三至十五，龚滩古镇都会举办盛大的摆手舞活动。',
+    inheritors: ['田景和（国家级传承人，摆手舞第12代传人）', '向中华（省级传承人，领舞40余年）', '龚滩摆手舞表演团（常驻演出团队）'],
+    features: ['分为大摆手（祭祀）和小摆手（娱乐）', '舞步包括"摆手"、"踩堂"、"旋转"等', '道具：锣鼓、唢呐、牛角号', '游客可现场参与互动体验']
+  },
+  3: {
+    title: '酉阳面具阳戏', subtitle: '重庆市级非物质文化遗产',
+    img: 'linear-gradient(135deg,#4a1942,#c77dff)',
+    history: '酉阳面具阳戏是酉阳地区独有的民间戏剧形式，源于傩戏，距今已有300余年历史。演员佩戴木质面具，以阳腔唱调演绎历史故事和民间传说。面具造型夸张生动，分生、旦、净、丑等行当，具有强烈的视觉冲击力。阳戏唱腔高亢嘹亮，融合了土家族山歌元素，是研究西南戏曲演变的"活化石"。',
+    inheritors: ['白明俊（市级传承人，从艺38年）', '酉阳阳戏团（专业演出团队）', '龚滩非遗小剧场（定点演出场所）'],
+    features: ['面具均由老匠人手工雕刻', '唱腔融合土家山歌和川剧元素', '经典剧目：《穆桂英挂帅》《三打白骨精》', '每周六晚在古码头有水上阳戏表演']
+  },
+  4: {
+    title: '乌江船工号子', subtitle: '非遗民间音乐 · 乌江流域活化石',
+    img: "url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png') center/cover no-repeat",
+    history: '乌江船工号子是乌江流域船工在行船过程中创造的劳动号子，距今已有数百年历史。号子节奏感强，旋律粗犷有力，反映了船工与险滩恶水搏斗的豪迈气概。歌词即兴编创，内容涵盖生活、爱情和历史传说，是乌江文化的重要载体。随着机械船取代木船，号子逐渐濒危，现为抢救性保护项目。',
+    inheritors: ['陈绍全（省级传承人，最后一代号子头）', '龚滩号子传承小组（4位老船工）', '酉阳文化馆·录音整理项目'],
+    features: ['号子分为上滩、平水、下滩三大类', '领唱与和唱交替进行，极具感染力', '已抢救性录制120余首号子', '可在非遗体验馆聆听原声录音']
+  },
+  5: {
+    title: '土陶工艺', subtitle: '县级非物质文化遗产 · 传统手工技艺',
+    img: "url('imgs/Ancient_Chinese_Xiqin_Guild_Ha_2026-05-21T05-52-48.png') center/cover no-repeat",
+    history: '龚滩土陶制作技艺始于清代，利用乌江两岸优质黏土，以手工拉坯、柴窑烧制的方式生产陶器。传统土陶器型包括水缸、酒坛、花盆等，既是生活用品也是艺术品。近年来在非遗保护政策支持下，龚滩开设了土陶体验工坊，游客可亲手体验从揉泥到成型的全过程。',
+    inheritors: ['张大爷（民间陶艺师，从艺50余年）', '龚滩陶艺体验馆（官方体验点）', '县非遗保护中心·定期培训学员'],
+    features: ['原材料取自乌江两岸黏土', '柴窑烧制，温度达1200°C', '体验费用¥38/人，作品可带走', '每周末下午有免费体验课']
+  }
+};
+
+function openHeritage(id) {
+  const d = heritageData[id];
+  if (!d) return;
+  document.getElementById('heritage-title').textContent = d.title;
+  document.getElementById('heritage-subtitle').textContent = d.subtitle;
+  document.getElementById('heritage-header').style.background = 'linear-gradient(135deg,#1b4332,#40916c)';
+  let html = '';
+  // 大图
+  if (d.img.startsWith('url')) {
+    html += '<div style="width:100%;aspect-ratio:16/9;border-radius:14px;background:' + d.img + ';"></div>';
+  } else {
+    html += '<div style="width:100%;aspect-ratio:16/9;border-radius:14px;background:' + d.img + ';display:flex;align-items:center;justify-content:center;font-size:48px;">🎭</div>';
+  }
+  // 历史
+  html += '<div><div style="font-size:14px;font-weight:700;color:#2c2c2c;margin-bottom:8px;">📜 历史渊源</div>';
+  html += '<p style="font-size:13px;color:#555;line-height:1.8;">' + d.history + '</p></div>';
+  // 传承人
+  html += '<div><div style="font-size:14px;font-weight:700;color:#2c2c2c;margin-bottom:8px;">👤 现有传承人</div>';
+  html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+  d.inheritors.forEach(name => {
+    html += '<div style="display:flex;align-items:center;gap:8px;background:#f0faf5;border-radius:10px;padding:10px 12px;"><span style="font-size:16px;">🧑‍🎨</span><span style="font-size:12px;color:#2d6a4f;font-weight:600;">' + name + '</span></div>';
+  });
+  html += '</div></div>';
+  // 特色
+  html += '<div><div style="font-size:14px;font-weight:700;color:#2c2c2c;margin-bottom:8px;">✨ 工艺特色</div>';
+  html += '<div style="display:flex;flex-direction:column;gap:6px;">';
+  d.features.forEach(f => {
+    html += '<div style="font-size:12px;color:#555;line-height:1.6;padding-left:12px;border-left:2px solid #2d6a4f;">' + f + '</div>';
+  });
+  html += '</div></div>';
+  // 体验预约
+  html += '<button onclick="closeModal(\'modal-heritage\');openModal(\'modal-book\')" style="width:100%;background:var(--green);color:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;">🎯 预约非遗体验</button>';
+  document.getElementById('heritage-body').innerHTML = html;
+  openModal('modal-heritage');
+}
+
+// ===== 照片大图查看 =====
+const photoCaptions = {1:'吊脚楼群',2:'乌江日出',3:'古码头',4:'非遗花市',5:'石板老街'};
+let currentPhotoFaved = false;
+function openPhotoView(id) {
+  const caption = photoCaptions[id] || '';
+  document.getElementById('photo-view-caption').textContent = caption;
+  // 根据id选背景
+  const bgs = [
+    "url('imgs/Gongtan_Ancient_Town_Chongqing_2026-05-21T05-51-53.png') center/cover no-repeat",
+    "url('imgs/Ancient_Chinese_riverside_town_2026-05-21T05-52-05.png') center/cover no-repeat",
+    "url('imgs/Ancient_Chinese_river_wharf_do_2026-05-21T05-52-45.png') center/cover no-repeat",
+    "url('imgs/Tujia_ethnic_Chinese_woman_dem_2026-05-21T05-52-47.png') center/cover no-repeat",
+    "url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png') center/cover no-repeat"
+  ];
+  document.getElementById('photo-view-img').style.background = bgs[id-1];
+  currentPhotoFaved = false;
+  document.getElementById('photo-fav-btn').textContent = '🤍';
+  openModal('modal-photo-view');
+}
+function toggleFavPhoto() {
+  currentPhotoFaved = !currentPhotoFaved;
+  document.getElementById('photo-fav-btn').textContent = currentPhotoFaved ? '❤️' : '🤍';
+}
+
+// photo modal 绑定
+for(let i=1;i<=5;i++){
+  const fn = 'openPhotoView('+i+')';
+  const el = document.getElementById('modal-photo'+i);
+  if(el) { el.onclick = function(){ openPhotoView(i); }; el.style.cursor = 'pointer'; }
+}
+
+// ===== 地图标记点详情 =====
+const mapSpots = {
+  '西秦会馆': {emoji:'🏛️', desc:'始建于清乾隆年间，是龚滩古镇保存最完整的古建筑之一。原为陕西商人会馆，现为古镇博物馆，展出土家族历史文物和老照片。', time:'建议游览30-45分钟'},
+  '古码头': {emoji:'⛵', desc:'始建于明代，是乌江流域重要水运枢纽。曾是川盐入黔的重要中转站，见证了乌江数百年的商贸繁荣。现已改建为游船码头。', time:'建议游览20分钟'},
+  '吊脚楼群': {emoji:'🏘️', desc:'龚滩吊脚楼依山而建、临江而立，是土家族传统民居的典范。现存吊脚楼200余栋，最老的已有300余年历史。部分已改建为特色民宿。', time:'建议游览1-2小时'},
+  '非遗体验点': {emoji:'🎨', desc:'集中展示苗绣、土陶、木雕等非遗项目的体验馆。可预约体验课程，由传承人亲自教学。每天开放9:00-17:00。', time:'建议体验1.5-3小时'}
+};
+
+function openMapSpot(name) {
+  const spot = mapSpots[name];
+  if (!spot) return;
+  const m = document.getElementById('modal-pmenu');
+  document.getElementById('pmenu-title').textContent = spot.emoji + ' ' + name;
+  document.getElementById('pmenu-header').style.background = 'linear-gradient(135deg,#1b4332,#2d6a4f)';
+  document.getElementById('pmenu-body').innerHTML =
+    '<div style="font-size:13px;color:#555;line-height:1.8;">' + spot.desc + '</div>' +
+    '<div style="background:#f0faf5;border-radius:12px;padding:12px;font-size:12px;color:#2d6a4f;">⏱️ ' + spot.time + '</div>' +
+    '<button onclick="closeModal(\'modal-pmenu\');switchTab(\'service\')" style="width:100%;background:#2d6a4f;color:#fff;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;">🗺️ 导航前往</button>';
+  openModal('modal-pmenu');
+}
+
+// ===== 服务详情展开 =====
+const svcDetails = [
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🗺️ 智能行程规划</div><p style="font-size:12px;color:#555;line-height:1.8;">AI根据你的游玩天数、偏好（亲子/情侣/文化/美食）自动生成最优路线，含时间安排、门票预算和餐饮推荐。支持1/2/3天行程定制。</p><div style="margin-top:10px;font-size:12px;color:#888;">💰 费用：免费</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🏨 民宿酒店预订</div><p style="font-size:12px;color:#555;line-height:1.8;">精选龚滩古镇特色民宿30余家，涵盖江景吊脚楼、悬崖院落、水岸观景等多种风格。在线选房、实时确认、无忧退改。</p><div style="margin-top:10px;font-size:12px;color:#888;">💰 价格区间：¥198 - ¥888/晚</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🛶 乌江游船观光</div><p style="font-size:12px;color:#555;line-height:1.8;">竹筏漂流（¥68/人）、画舫观光（¥128/人）、夜游灯光船（¥168/人）三种体验，全程40-60分钟。</p><div style="margin-top:10px;font-size:12px;color:#888;">⏰ 运营时间：9:00-21:00</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🌙 夜游项目</div><p style="font-size:12px;color:#555;line-height:1.8;">灯光秀每晚20:00开始，投影映射在吊脚楼群和悬崖上，配合音乐，全程15分钟。夜市22:00结束。</p><div style="margin-top:10px;font-size:12px;color:#888;">💰 灯光秀免费，游船需购票</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🎨 非遗体验课</div><p style="font-size:12px;color:#555;line-height:1.8;">苗绣（¥58/人）、土陶（¥38/人）、木雕（¥68/人）、面具阳戏（¥48/人）等项目可选，每节课1-1.5小时。</p><div style="margin-top:10px;font-size:12px;color:#888;">⏰ 需提前1天预约</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🍜 特色餐饮推荐</div><p style="font-size:12px;color:#555;line-height:1.8;">必吃：芥菜豆腐、土家腊肉、乌江鱼、绿豆粉、油茶汤。推荐店铺：龚滩老字号（人均¥45）、土家院子（人均¥60）。</p><div style="margin-top:10px;font-size:12px;color:#888;">📝 支持在线点餐、包间预订</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🚌 景区直通车</div><p style="font-size:12px;color:#555;line-height:1.8;">开通酉阳高铁站直达龚滩专线，每日4班，车程1.5小时。重庆出发自驾约4小时。可在线预约座位。</p><div style="margin-top:10px;font-size:12px;color:#888;">💰 票价：¥45/人单程</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🅿️ 停车预约</div><p style="font-size:12px;color:#555;line-height:1.8;">古镇停车场共380个车位，旺季易满。在线预约可确保车位，提前1小时到达享受优先停放。</p><div style="margin-top:10px;font-size:12px;color:#888;">💰 停车费：¥10/次（过夜¥30）</div>',
+  '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">🆘 紧急求助</div><p style="font-size:12px;color:#555;line-height:1.8;">一键拨打：景区救援（110）、医疗急救（120）、旅游投诉（023-75651234）。GPS自动定位，救援人员10分钟内到达。</p><div style="margin-top:10px;font-size:12px;color:#e07b39;">⚠️ 仅限龚滩古镇范围内使用</div>'
+];
+
+function openSvcDetailModal(idx) {
+  const data = svcDetailRich[idx];
+  if (!data) return;
+  document.getElementById('svc-detail-title').textContent = data.emoji + ' ' + data.title;
+  document.getElementById('svc-detail-header').style.background = data.bg;
+  let html = '';
+  data.sections.forEach(function(sec) {
+    html += '<div style="background:' + sec.bg + ';border-radius:14px;padding:14px;margin-bottom:10px;">';
+    html += '<div style="font-size:13px;font-weight:700;color:' + sec.color + ';margin-bottom:8px;">' + sec.title + '</div>';
+    if (sec.type === 'list') {
+      sec.items.forEach(function(item) {
+        html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.04);">';
+        html += '<span style="font-size:18px;">' + item.emoji + '</span>';
+        html += '<div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#2c2c2c;">' + item.name + '</div>';
+        html += '<div style="font-size:11px;color:#888;">' + item.desc + '</div></div>';
+        if (item.price) html += '<span style="font-size:12px;font-weight:700;color:#e07b39;">' + item.price + '</span>';
+        html += '</div>';
+      });
+    } else if (sec.type === 'timeline') {
+      sec.items.forEach(function(item) {
+        html += '<div style="display:flex;gap:8px;padding:6px 0;">';
+        html += '<span style="font-size:11px;color:#888;min-width:50px;">' + item.time + '</span>';
+        html += '<span style="font-size:12px;color:#555;">' + item.name + '</span></div>';
+      });
+    } else if (sec.type === 'text') {
+      html += '<div style="font-size:12px;color:#555;line-height:1.8;">' + sec.content + '</div>';
+    } else if (sec.type === 'tips') {
+      html += '<div style="display:flex;flex-direction:column;gap:6px;">';
+      sec.items.forEach(function(tip) {
+        html += '<div style="font-size:12px;color:#555;line-height:1.6;padding-left:10px;border-left:2px solid ' + sec.color + ';">' + tip + '</div>';
+      });
+      html += '</div>';
+    } else if (sec.type === 'cards') {
+      html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+      sec.items.forEach(function(item) {
+        html += '<div style="background:#fff;border-radius:10px;padding:12px;">';
+        html += '<div style="font-size:13px;font-weight:600;color:#2c2c2c;">' + item.title + '</div>';
+        if (item.desc) html += '<div style="font-size:11px;color:#888;margin-top:2px;">' + item.desc + '</div>';
+        if (item.price) html += '<div style="font-size:14px;font-weight:700;color:#e07b39;margin-top:4px;">' + item.price + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  // 底部按钮
+  if (data.btn) {
+    html += '<button onclick="' + data.btn.action + '" style="width:100%;background:var(--green);color:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;">' + data.btn.text + '</button>';
+  }
+  document.getElementById('svc-detail-body').innerHTML = html;
+  openModal('modal-svc-detail');
+}
+
+const svcDetailRich = [
+  // 0: 智能行程规划
+  {
+    title:'智能行程规划', emoji:'🗺️', bg:'linear-gradient(135deg,#2d6a4f,#40916c)',
+    sections:[
+      {type:'text', bg:'#f0faf5', color:'#2d6a4f', content:'AI根据你的游玩天数、偏好（亲子/情侣/文化/美食）自动生成最优路线，含时间安排、门票预算和餐饮推荐。支持1/2/3天行程定制，完全免费。'},
+      {type:'list', bg:'#f8f8f8', color:'#2c2c2c', title:'📅 推荐行程方案', items:[
+        {emoji:'1️⃣', name:'1天精华游', desc:'西秦会馆→古码头→吊脚楼→夜游灯光秀', price:'¥350起'},
+        {emoji:'2️⃣', name:'2天深度游', desc:'古镇全景+非遗体验+篝火晚会', price:'¥700起'},
+        {emoji:'3️⃣', name:'3天度假游', desc:'含周边桃花源+竹筏漂流', price:'¥1200起'}
+      ]},
+      {type:'tips', bg:'#fff9e6', color:'#e07b39', title:'💡 行程小贴士', items:['建议提前1天预约热门项目','旺季建议选3天深度游，避开人流','亲子家庭推荐龚滩隐舍民宿+非遗体验套餐']},
+    ],
+    btn:{text:'🎯 生成我的专属行程', action:"closeModal('modal-svc-detail');switchTab('service')"}
+  },
+  // 1: 民宿酒店预订
+  {
+    title:'民宿酒店预订', emoji:'🏨', bg:'linear-gradient(135deg,#7f4f24,#e07b39)',
+    sections:[
+      {type:'text', bg:'#fff5f0', color:'#7f4f24', content:'精选龚滩古镇特色民宿30余家，涵盖江景吊脚楼、悬崖院落、水岸观景等多种风格。在线选房、实时确认、无忧退改。'},
+      {type:'list', bg:'#f8f8f8', color:'#2c2c2c', title:'🏆 精选民宿TOP3', items:[
+        {emoji:'🏘️', name:'乌江崖居·吊脚楼客栈', desc:'江景房·古风·⭐4.9分', price:'¥368起'},
+        {emoji:'🏠', name:'龚滩隐舍·悬崖院落', desc:'崖景·亲子·⭐4.8分', price:'¥528起'},
+        {emoji:'🌊', name:'古镇渔家·水岸观景', desc:'水景·民俗·⭐4.7分', price:'¥288起'}
+      ]},
+      {type:'tips', bg:'#f0f8f4', color:'#2d6a4f', title:'📋 预订须知', items:['入住时间：14:00后，退房：12:00前','周末/节假日加价20%，建议提前预订','提供免费早餐+行李寄存服务']},
+    ],
+    btn:{text:'🔍 查看全部民宿', action:"closeModal('modal-svc-detail');switchTab('service')"}
+  },
+  // 2: 乌江游船观光
+  {
+    title:'乌江游船观光', emoji:'🛶', bg:'linear-gradient(135deg,#1e3a5f,#2ec4b6)',
+    sections:[
+      {type:'text', bg:'#e8f4fd', color:'#1e3a5f', content:'乌江是长江上游重要支流，龚滩段两岸悬崖峭壁，景色壮丽。提供竹筏漂流、画舫观光、夜游灯光船三种体验方式。'},
+      {type:'cards', bg:'#f8f8f8', color:'#2c2c2c', title:'🚢 游船项目一览', items:[
+        {title:'🎋 竹筏漂流', desc:'传统竹筏，近距离接触乌江水面，约60分钟', price:'¥68/人'},
+        {title:'🚤 画舫观光', desc:'古色古香画舫，含茶点，全程约50分钟', price:'¥128/人'},
+        {title:'🌙 夜游灯光船', desc:'含灯光秀+水上阳戏表演，约40分钟', price:'¥168/人'}
+      ]},
+      {type:'tips', bg:'#fff9e6', color:'#e07b39', title:'⏰ 运营与提示', items:['运营时间：09:00-21:00（夜游20:00-21:00）','建议提前30分钟到古码头登船处','雨天会停航，出发前请查看天气']},
+    ],
+    btn:{text:'🎫 立即预订船票', action:"closeModal('modal-svc-detail');openModal('modal-book')"}
+  },
+  // 3: 夜游项目
+  {
+    title:'夜游项目', emoji:'🌙', bg:'linear-gradient(135deg,#4a1942,#7b2cbf)',
+    sections:[
+      {type:'text', bg:'#f5f0ff', color:'#4a1942', content:'龚滩古镇夜游是必体验项目！灯光秀每晚20:00准时开始，投影映射在200余栋吊脚楼群和乌江悬崖上，配合土家音乐，场面壮观震撼。'},
+      {type:'list', bg:'#f8f8f8', color:'#2c2c2c', title:'🌟 夜游项目列表', items:[
+        {emoji:'💡', name:'吊脚楼灯光秀', desc:'大型光影投射·每晚20:00·免费', price:'免费'},
+        {emoji:'🎭', name:'面具阳戏水上表演', desc:'非遗水上演出·周六晚加场', price:'含船票'},
+        {emoji:'🍡', name:'石板老街夜市', desc:'土家小吃/文创/手信·22:00结束', price:'自理'},
+        {emoji:'🔥', name:'码头篝火晚会', desc:'土家歌舞互动·免费参与', price:'免费'}
+      ]},
+      {type:'tips', bg:'#fff0f5', color:'#b5451b', title:'📸 夜游拍照建议', items:['最佳拍摄点：古码头、半山观景台','手机夜间模式即可出片','穿亮色衣服在灯光前更出片']},
+    ],
+    btn:{text:'🌙 预订夜游套餐', action:"closeModal('modal-svc-detail');openModal('modal-book')"}
+  },
+  // 4: 非遗体验课
+  {
+    title:'非遗体验课', emoji:'🎨', bg:'linear-gradient(135deg,#b5451b,#e07b39)',
+    sections:[
+      {type:'text', bg:'#fff5f0', color:'#b5451b', content:'龚滩是非遗文化重镇，提供5大类非遗手工体验课程，由国家级/市级传承人亲自授课。每节课1-1.5小时，作品可带走。'},
+      {type:'cards', bg:'#f8f8f8', color:'#2c2c2c', title:'🧵 课程项目与价格', items:[
+        {title:'🧵 苗绣体验课', desc:'传承人亲授基础刺绣技法，完成绣片', price:'¥58/人'},
+        {title:'🏺 土陶体验课', desc:'从揉泥到拉坯，亲手制作陶器', price:'¥38/人'},
+        {title:'🪵 木雕手工课', desc:'雕刻土家图腾挂件，含材料', price:'¥68/人'},
+        {title:'🎭 面具阳戏体验', desc:'学习基本唱腔和面具制作', price:'¥48/人'}
+      ]},
+      {type:'tips', bg:'#e8f4fd', color:'#1e3a5f', title:'📋 预约须知', items:['需提前1天预约，每节课限15-20人','上课地点：非遗文化体验馆（石板老街中段）','课程时间：10:00/14:00/16:00 三场']},
+    ],
+    btn:{text:'🎨 预约非遗体验课', action:"closeModal('modal-svc-detail');openModal('modal-book')"}
+  },
+  // 5: 特色餐饮推荐
+  {
+    title:'特色餐饮推荐', emoji:'🍜', bg:'linear-gradient(135deg,#e07b39,#f4a261)',
+    sections:[
+      {type:'text', bg:'#fff9e6', color:'#7f4f24', content:'龚滩美食以土家族传统风味为主，辣中带酸、酸中带鲜。推荐店铺集中在石板老街和古码头附近，人均消费约¥40-80。'},
+      {type:'list', bg:'#f8f8f8', color:'#2c2c2c', title:'🍽️ 必吃美食TOP6', items:[
+        {emoji:'🥘', name:'乌江鱼（酸汤/烤鱼）', desc:'新鲜乌江野生鱼，现杀现做', price:'¥58起'},
+        {emoji:'🥓', name:'土家腊肉', desc:'传统腌制，肥而不腻，配青菜', price:'¥38'},
+        {emoji:'🍲', name:'芥菜豆腐', desc:'龚滩招牌菜，清爽解腻', price:'¥18'},
+        {emoji:'🥣', name:'绿豆粉', desc:'土家传统小吃，Q弹爽口', price:'¥8'},
+        {emoji:'🍵', name:'油茶汤', desc:'土家特色饮品，暖胃提神', price:'¥5'},
+        {emoji:'🫘', name:'龚滩豆干', desc:'特产伴手礼，真空包装', price:'¥15/包'}
+      ]},
+      {type:'cards', bg:'#f0faf5', color:'#2c2c2c', title:'🏪 推荐店铺', items:[
+        {title:'龚滩老字号', desc:'古镇最老牌餐馆，招牌芥菜豆腐', price:'人均¥45'},
+        {title:'土家院子', desc:'环境好，适合聚餐，乌江鱼必点', price:'人均¥60'},
+        {title:'码头小吃街', desc:'夜市汇集各类小吃，价格实惠', price:'人均¥20'}
+      ]},
+    ],
+    btn:{text:'🍜 查看附近餐厅', action:"closeModal('modal-svc-detail');switchTab('culture')"}
+  },
+  // 6: 景区直通车
+  {
+    title:'景区直通车', emoji:'🚌', bg:'linear-gradient(135deg,#1e3a5f,#2ec4b6)',
+    sections:[
+      {type:'text', bg:'#e8f4fd', color:'#1e3a5f', content:'开通酉阳高铁站直达龚滩专线，每日多班往返。重庆出发可自驾约4小时，或乘坐长途大巴至酉阳后转乘直通车。'},
+      {type:'cards', bg:'#f8f8f8', color:'#2c2c2c', title:'🚌 班车路线与票价', items:[
+        {title:'酉阳高铁站 → 龚滩', desc:'每日4班，车程约1.5小时', price:'¥45/人'},
+        {title:'重庆主城 → 龚滩', desc:'长途大巴至酉阳转直通车', price:'约¥80/人'},
+        {title:'黔江机场 → 龚滩', desc:'旅游专线，车程约2小时', price:'¥60/人'}
+      ]},
+      {type:'tips', bg:'#f0faf5', color:'#2d6a4f', title:'📋 乘车须知', items:['建议提前1天在线预约座位，旺季座位紧张','酉阳站出发最早一班08:30，最晚一班17:00','自驾导航："龚滩古镇停车场"，停车费¥10/次']},
+    ],
+    btn:{text:'🚌 预订直通车票', action:"closeModal('modal-svc-detail');openModal('modal-book')"}
+  },
+  // 7: 停车预约
+  {
+    title:'停车预约', emoji:'🅿️', bg:'linear-gradient(135deg,#555,#888)',
+    sections:[
+      {type:'text', bg:'#f5f5f5', color:'#333', content:'龚滩古镇景区停车场共380个车位，旺季（节假日/周末）车位紧张。在线预约可确保车位，提前1小时到达享受优先停放。'},
+      {type:'list', bg:'#f8f8f8', color:'#2c2c2c', title:'🅿️ 停车场信息', items:[
+        {emoji:'🅿️', name:'古镇正门停车场', desc:'380车位·离入口最近·¥10/次', price:'¥10/次'},
+        {emoji:'🅿️', name:'乌江码头停车场', desc:'120车位·适合夜游游客', price:'¥10/次'},
+        {emoji:'🅿️', name:'古镇后门停车场', desc:'60车位·淡季开放', price:'¥10/次'}
+      ]},
+      {type:'tips', bg:'#fff9e6', color:'#e07b39', title:'💡 停车小贴士', items:['过夜停车费¥30，次日中午12点前需驶离','旺季建议提前1天在线预约','古镇内禁止私家车通行，停车后步行进入']},
+    ],
+    btn:{text:'🅿️ 预约停车位', action:"closeModal('modal-svc-detail');openModal('modal-book')"}
+  },
+  // 8: 紧急求助
+  {
+    title:'紧急求助', emoji:'🆘', bg:'linear-gradient(135deg,#b5451b,#d62828)',
+    sections:[
+      {type:'text', bg:'#fff5f5', color:'#b5451b', content:'⚠️ 紧急情况下，请点击下方按钮一键呼叫。GPS自动定位，救援人员10分钟内到达。此服务仅限龚滩古镇景区范围内使用。'},
+      {type:'cards', bg:'#f8f8f8', color:'#2c2c2c', title:'📞 紧急联系方式', items:[
+        {title:'🚔 景区安保', desc:'24小时巡逻，处理治安事件', price:'023-7565 1100'},
+        {title:'🏥 医疗急救', desc:'景区医务室，配备急救药品', price:'023-7565 1200'},
+        {title:'🚑 120急救', desc:'严重伤病呼叫，救护车直达', price:'120'},
+        {title:'📢 旅游投诉', desc:'服务质量问题反馈', price:'023-7565 1234'}
+      ]},
+      {type:'tips', bg:'#e8f4fd', color:'#1e3a5f', title:'📍 景区救援点分布', items:['古码头广场：24小时值守亭','西秦会馆：医务室（8:00-22:00）','游客中心：综合服务中心（8:00-20:00）']},
+    ],
+    btn:{text:'🆘 一键呼叫救援', action:"alert('正在接通景区救援热线…')"}
+  }
+];
+
+// ===== 民宿详情 =====
+const hotelData = {
+  1: {name:'乌江崖居·吊脚楼客栈', tags:'江景房 · 古风 · 超高评分', price:'¥368', rating:'4.9', rooms:'12间', features:['临江吊脚楼原貌改造','独立阳台可观乌江日出','含双早+免费下午茶','步行3分钟到古码头']},
+  2: {name:'龚滩隐舍·悬崖院落', tags:'崖景 · 亲子 · 早餐含', price:'¥528', rating:'4.8', rooms:'8间', features:['悬崖观景院落，私密性强','亲子房型配儿童设施','含早餐+接送站服务','院内有独立观景平台']},
+  3: {name:'古镇渔家·水岸观景', tags:'水景 · 民俗 · 钓鱼体验', price:'¥288', rating:'4.7', rooms:'15间', features:['临水而建，推窗见江','老板提供免费钓鱼竿','含早餐+晚餐8折优惠','性价比首选，背包客最爱']}
+};
+
+function openHotelDetail(id) {
+  const d = hotelData[id]; if (!d) return;
+  document.getElementById('hotel-modal-title').textContent = d.name;
+  document.getElementById('hotel-modal-sub').textContent = d.tags;
+  const bgs = ["url('imgs/Gongtan_Ancient_Town_Chongqing_2026-05-21T05-51-53.png')","url('imgs/Ancient_Chinese_riverside_town_2026-05-21T05-52-05.png')","url('imgs/Ancient_Chinese_bluestone_stre_2026-05-21T05-51-57.png')"];
+  let html = '<div style="width:100%;aspect-ratio:16/9;border-radius:14px;background:'+bgs[id-1]+';"></div>';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:22px;font-weight:800;color:#e07b39;">'+d.price+'<span style="font-size:13px;color:#888;font-weight:400;">/晚起</span></div>';
+  html += '<div style="font-size:12px;color:#888;">⭐ '+d.rating+'分 · '+d.rooms+'</div></div>';
+  html += '<div style="font-size:13px;font-weight:700;color:#2c2c2c;margin-bottom:8px;">🏠 客栈特色</div>';
+  html += '<div style="display:flex;flex-direction:column;gap:6px;">';
+  d.features.forEach(f => { html += '<div style="font-size:12px;color:#555;line-height:1.6;padding-left:10px;border-left:2px solid #e07b39;">'+f+'</div>'; });
+  html += '</div>';
+  html += '<button onclick="closeModal(\'modal-hotel\');openModal(\'modal-book\')" style="width:100%;background:var(--green);color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;">立即预订</button>';
+  document.getElementById('hotel-modal-body').innerHTML = html;
+  openModal('modal-hotel');
+}
+
+// 民宿弹窗绑定
+for(let i=1;i<=3;i++){
+  const el = document.getElementById('modal-hotel'+i);
+  if(el){ el.onclick = function(){ openHotelDetail(i); }; el.style.cursor='pointer'; }
+}
+
+// ===== 预订提交 =====
+function submitBooking() {
+  const btn = event.target;
+  btn.textContent = '✅ 预订请求已提交！';
+  btn.style.background = '#52b788';
+  btn.disabled = true;
+  setTimeout(() => { btn.textContent = '确认预订'; btn.style.background = '#2d6a4f'; btn.disabled = false; closeModal('modal-book'); }, 2000);
+}
+
+// ===== 个人中心菜单弹窗 =====
+const pmenuData = {
+  'modal-journal': {title:'📝 我的游记', bg:'linear-gradient(135deg,#1b4332,#40916c)', body:'<div style="text-align:center;padding:30px 0;"><div style="font-size:48px;">📝</div><div style="font-size:14px;color:#888;margin-top:12px;">还没有发布游记</div><div style="font-size:12px;color:#aaa;margin-top:6px;">在龚滩打卡后即可生成游记</div></div><button style="width:100%;background:#2d6a4f;color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;cursor:pointer;">开始写游记</button>'},
+  'modal-fav': {title:'⭐ 我的收藏', bg:'linear-gradient(135deg,#7f4f24,#e07b39)', body:'<div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f8f8f8;border-radius:10px;"><span style="font-size:20px;">🏘️</span><div><div style="font-size:12px;font-weight:600;">乌江崖居·吊脚楼客栈</div><div style="font-size:10px;color:#888;">收藏于3天前</div></div></div><div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f8f8f8;border-radius:10px;"><span style="font-size:20px;">🌙</span><div><div style="font-size:12px;font-weight:600;">乌江夜游·灯光秀</div><div style="font-size:10px;color:#888;">收藏于5天前</div></div></div><div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f8f8f8;border-radius:10px;"><span style="font-size:20px;">🧵</span><div><div style="font-size:12px;font-weight:600;">苗绣非遗体验课</div><div style="font-size:10px;color:#888;">收藏于1周前</div></div></div></div>'},
+  'modal-checkin': {title:'📍 打卡记录', bg:'linear-gradient(135deg,#1e3a5f,#2ec4b6)', body:'<div style="text-align:center;padding:20px 0;"><div style="font-size:36px;font-weight:800;color:#2d6a4f;">0</div><div style="font-size:12px;color:#888;margin-top:4px;">已打卡景点（共18个）</div></div><div style="background:#f0faf5;border-radius:12px;padding:12px;font-size:12px;color:#2d6a4f;line-height:1.7;">💡 到龚滩后打开定位，走到景点附近即可自动打卡。集齐18个景点可获得「龚滩通」电子徽章。</div>'},
+  'modal-notice': {title:'🔔 消息通知', bg:'linear-gradient(135deg,#b5451b,#e07b39)', body:'<div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;gap:10px;padding:10px;border-bottom:1px solid #f0f0f0;"><div style="width:8px;border-radius:99px;background:#e07b39;flex-shrink:0;"></div><div><div style="font-size:12px;font-weight:600;color:#2c2c2c;">摆手舞活动即将开始</div><div style="font-size:11px;color:#888;margin-top:2px;">10:00 码头广场，还有30分钟</div></div></div><div style="display:flex;gap:10px;padding:10px;border-bottom:1px solid #f0f0f0;"><div style="width:8px;border-radius:99px;background:#52b788;flex-shrink:0;"></div><div><div style="font-size:12px;font-weight:600;color:#2c2c2c;">您的非遗体验课预约成功</div><div style="font-size:11px;color:#888;margin-top:2px;">苗绣体验 · 今天15:00</div></div></div><div style="display:flex;gap:10px;padding:10px;"><div style="width:8px;border-radius:99px;background:#ccc;flex-shrink:0;"></div><div><div style="font-size:12px;color:#888;">龚滩古镇欢迎您！</div><div style="font-size:11px;color:#ccc;margin-top:2px;">系统消息 · 1天前</div></div></div></div>'},
+  'modal-service': {title:'🎧 客服与反馈', bg:'linear-gradient(135deg,#4a1942,#c77dff)', body:'<div style="display:flex;flex-direction:column;gap:10px;"><div onclick="alert(\'正在接通在线客服…\')" style="display:flex;align-items:center;gap:10px;padding:14px;background:#f8f0ff;border-radius:12px;cursor:pointer;"><span style="font-size:24px;">💬</span><div><div style="font-size:13px;font-weight:600;">在线客服</div><div style="font-size:11px;color:#888;">平均响应时间 < 1分钟</div></div><span style="margin-left:auto;color:#ccc;">›</span></div><div onclick="alert(\'电话：023-75651234\')" style="display:flex;align-items:center;gap:10px;padding:14px;background:#f0f8ff;border-radius:12px;cursor:pointer;"><span style="font-size:24px;">📞</span><div><div style="font-size:13px;font-weight:600;">电话咨询</div><div style="font-size:11px;color:#888;">023-7565 1234（8:00-22:00）</div></div><span style="margin-left:auto;color:#ccc;">›</span></div><div style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:13px;font-weight:600;">常见问题</div><div style="font-size:12px;color:#555;padding:8px;background:#f8f8f8;border-radius:8px;line-height:1.6;">Q：景区门票多少钱？<br>A：古镇免费，游船/夜游单独购票。</div><div style="font-size:12px;color:#555;padding:8px;background:#f8f8f8;border-radius:8px;line-height:1.6;">Q：如何到达龚滩？<br>A：酉阳高铁站乘景区直通车，1.5小时到达。</div></div></div>'},
+  'modal-settings': {title:'⚙️ 设置', bg:'linear-gradient(135deg,#555,#888)', body:'<div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0;"><span style="font-size:13px;">消息推送通知</span><label style="position:relative;width:44px;height:24px;"><input type="checkbox" checked style="opacity:0;width:0;height:0;"><span style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#52b788;border-radius:99px;transition:.3s;"></span></label></div><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0;"><span style="font-size:13px;">定位服务</span><label style="position:relative;width:44px;height:24px;"><input type="checkbox" checked style="opacity:0;width:0;height:0;"><span style="position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#52b788;border-radius:99px;transition:.3s;"></span></label></div><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0;"><span style="font-size:13px;">语言</span><span style="font-size:12px;color:#888;">简体中文 ›</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0;"><span style="font-size:13px;">清除缓存</span><span style="font-size:12px;color:#888;">12.3 MB ›</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;"><span style="font-size:13px;">关于</span><span style="font-size:12px;color:#888;">v2.0.0 ›</span></div></div>'}
+};
+
+// 重新绑定个人中心菜单
+document.querySelectorAll('.menu-item[onclick^="openModal"]').forEach(el => {
+  const match = el.getAttribute('onclick').match(/openModal\('([^']+)'\)/);
+  if(match) {
+    const modalId = match[1];
+    el.onclick = function() {
+      const data = pmenuData[modalId];
+      if(data) {
+        document.getElementById('pmenu-title').textContent = data.title;
+        document.getElementById('pmenu-header').style.background = data.bg;
+        document.getElementById('pmenu-body').innerHTML = data.body;
+        openModal('modal-pmenu');
+      }
+    };
+  }
+});
+
+// 订单弹窗
+document.querySelectorAll('.ot-item[onclick^="openModal"]').forEach(el => {
+  const text = el.querySelector('span:last-child').textContent;
+  el.onclick = function() {
+    document.getElementById('pmenu-title').textContent = text;
+    document.getElementById('pmenu-header').style.background = 'linear-gradient(135deg,#2d6a4f,#40916c)';
+    document.getElementById('pmenu-body').innerHTML = '<div style="text-align:center;padding:30px 0;"><div style="font-size:48px;">📋</div><div style="font-size:14px;color:#888;margin-top:12px;">暂无' + text + '订单</div><div style="font-size:12px;color:#aaa;margin-top:6px;">快去预订龚滩之旅吧！</div></div><button onclick="closeModal(\'modal-pmenu\');switchTab(\'service\')" style="width:100%;background:#2d6a4f;color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;cursor:pointer;">去预订</button>';
+    openModal('modal-pmenu');
+  };
+});
+
+// 积分兑换弹窗
+document.querySelectorAll('[onclick^="openModal(\'modal-exchange\')"]').forEach(el => {
+  el.onclick = function() {
+    document.getElementById('pmenu-title').textContent = '🎁 积分兑换';
+    document.getElementById('pmenu-header').style.background = 'linear-gradient(135deg,#e07b39,#f4a261)';
+    document.getElementById('pmenu-body').innerHTML =
+      '<div style="text-align:center;padding:10px 0;"><div style="font-size:20px;font-weight:800;color:#e07b39;">当前积分：0</div></div>' +
+      '<div style="font-size:12px;color:#888;line-height:1.6;">完成打卡、写游记、参与活动可获得积分。积分可用于兑换优惠券、非遗体验、文创礼品和纪念徽章。</div>' +
+      '<div style="background:#fff8f0;border-radius:12px;padding:12px;font-size:12px;color:#7f4f24;line-height:1.7;">💡 小贴士：首次完成古镇18景点打卡可获得500积分奖励！</div>';
+    openModal('modal-pmenu');
+  };
+});
+
+// 古镇故事地图弹窗 - 填充景点列表
+const storyMapSpots = [
+  {name:'西秦会馆', emoji:'🏛️', time:'30-45min'},
+  {name:'三汊岩石刻', emoji:'🪨', time:'15min'},
+  {name:'冉家院子', emoji:'🏡', time:'20min'},
+  {name:'川主庙', emoji:'⛩️', time:'15min'},
+  {name:'永定碑', emoji:'📜', time:'10min'},
+  {name:'杨家行', emoji:'🏪', time:'15min'},
+  {name:'古码头', emoji:'⛵', time:'20min'},
+  {name:'吊脚楼群', emoji:'🏘️', time:'1-2h'},
+  {name:'半边仓', emoji:'🏗️', time:'10min'}
+];
+const mapspotListEl = document.getElementById('mapspot-list');
+if (mapspotListEl) {
+  storyMapSpots.forEach(s => {
+    mapspotListEl.innerHTML += '<div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f8f8f8;border-radius:10px;cursor:pointer;" onclick="closeModal(\'modal-storymap\');openMapSpot(\''+s.name+'\')"><span style="font-size:18px;">'+s.emoji+'</span><div style="flex:1;"><div style="font-size:12px;font-weight:600;">'+s.name+'</div></div><span style="font-size:10px;color:#888;">'+s.time+'</span><span style="color:#ccc;">›</span></div>';
+  });
+}
+
+// ===== 演出日历：日期横向滚动 =====
+const weekDays = ['日','一','二','三','四','五','六'];
+let selectedDate = new Date(2026, 4, 21); // 5月21日
+
+const activityByDate = {
+  '5-19': [{time:'09:30', name:'土陶体验课 · 陶艺馆', tag:'需预约', color:'#e07b39'}, {time:'14:00', name:'西秦会馆免费讲解', tag:'免费', color:'#2d6a4f'}, {time:'19:30', name:'乌江夜游·灯光秀', tag:'购票', color:'#1e3a5f'}],
+  '5-20': [{time:'10:00', name:'摆手舞教学 · 码头广场', tag:'免费', color:'#2d6a4f'}, {time:'15:00', name:'苗绣非遗体验课', tag:'需预约', color:'#e07b39'}, {time:'20:00', name:'夜游灯光秀', tag:'购票', color:'#1e3a5f'}, {time:'20:30', name:'面具阳戏水上表演', tag:'购票', color:'#4a1942'}],
+  '5-21': [{time:'10:00', name:'土家摆手舞 · 码头广场', tag:'免费', color:'#2d6a4f'}, {time:'15:00', name:'苗绣非遗体验课', tag:'需预约', color:'#e07b39'}, {time:'20:00', name:'乌江夜游 · 灯光秀', tag:'购票', color:'#1e3a5f'}],
+  '5-22': [{time:'09:00', name:'古镇晨间徒步游', tag:'免费', color:'#2d6a4f'}, {time:'11:00', name:'非遗市集 · 石板老街', tag:'免费', color:'#2d6a4f'}, {time:'16:00', name:'木雕手工体验', tag:'需预约', color:'#e07b39'}, {time:'20:00', name:'夜游灯光秀', tag:'购票', color:'#1e3a5f'}],
+  '5-23': [{time:'10:00', name:'摆手舞教学 · 码头广场', tag:'免费', color:'#2d6a4f'}, {time:'14:00', name:'土家美食制作体验', tag:'需预约', color:'#e07b39'}, {time:'19:00', name:'篝火晚会 · 游客互动', tag:'免费', color:'#2d6a4f'}, {time:'20:30', name:'面具阳戏水上表演', tag:'购票', color:'#4a1942'}],
+  '5-24': [{time:'08:30', name:'乌江日出摄影团', tag:'需预约', color:'#e07b39'}, {time:'10:00', name:'吊脚楼建筑讲座', tag:'免费', color:'#2d6a4f'}, {time:'15:00', name:'苗绣体验课', tag:'需预约', color:'#e07b39'}, {time:'20:00', name:'周末特别灯光秀', tag:'购票', color:'#1e3a5f'}],
+  '5-25': [{time:'09:00', name:'古镇慢生活骑行', tag:'免费', color:'#2d6a4f'}, {time:'13:00', name:'土家婚俗表演', tag:'免费', color:'#2d6a4f'}, {time:'16:00', name:'土陶体验课', tag:'需预约', color:'#e07b39'}, {time:'20:00', name:'夜游灯光秀', tag:'购票', color:'#1e3a5f'}],
+  '5-26': [{time:'10:00', name:'摆手舞教学', tag:'免费', color:'#2d6a4f'}, {time:'15:00', name:'木雕体验课', tag:'需预约', color:'#e07b39'}, {time:'20:00', name:'夜游灯光秀', tag:'购票', color:'#1e3a5f'}],
+  '5-27': [{time:'09:30', name:'国画写生课 · 古码头', tag:'需预约', color:'#e07b39'}, {time:'14:00', name:'西秦会馆讲解', tag:'免费', color:'#2d6a4f'}, {time:'19:30', name:'夜游灯光秀', tag:'购票', color:'#1e3a5f'}, {time:'20:30', name:'面具阳戏水上表演', tag:'购票', color:'#4a1942'}]
+};
+
+function renderDateScroll() {
+  const container = document.getElementById('date-scroll');
+  if (!container) return;
+  container.innerHTML = '';
+  const base = new Date(2026, 4, 19); // 5月19日起
+  for (let i = 0; i < 9; i++) {
+    const d = new Date(base.getTime() + i * 86400000);
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    const key = m + '-' + day;
+    const hasEvents = activityByDate[key] && activityByDate[key].length > 0;
+    const isToday = (i === 2); // 5月21日
+    const isSelected = (selectedDate.getDate() === day);
+    const bg = isSelected ? 'var(--green)' : (isToday ? '#e0f4fd' : '#f5f5f5');
+    const fg = isSelected ? '#fff' : (isToday ? 'var(--green)' : '#555');
+    const dot = hasEvents ? '<div style="width:4px;height:4px;border-radius:50%;background:' + (isSelected ? '#fff' : 'var(--green)') + ';margin:2px auto 0;"></div>' : '';
+    container.innerHTML += '<div onclick="selectDate(' + m + ',' + day + ')" style="flex:0 0 52px;text-align:center;padding:8px 4px 6px;border-radius:12px;background:' + bg + ';cursor:pointer;transition:.2s;">' +
+      '<div style="font-size:10px;color:' + fg + ';opacity:.7;">周' + weekDays[d.getDay()] + '</div>' +
+      '<div style="font-size:16px;font-weight:700;color:' + fg + ';margin-top:2px;">' + day + '</div>' +
+      dot + '</div>';
+  }
+}
+
+function selectDate(m, d) {
+  selectedDate = new Date(2026, m - 1, d);
+  document.getElementById('calendar-date-btn').textContent = m + '月' + d + '日 📅';
+  renderDateScroll();
+  renderActivityList();
+}
+
+function renderActivityList() {
+  const container = document.getElementById('activity-list-dynamic');
+  if (!container) return;
+  const key = (selectedDate.getMonth() + 1) + '-' + selectedDate.getDate();
+  const events = activityByDate[key];
+  if (!events || events.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:16px;color:#aaa;font-size:13px;">当天暂无演出安排，去散散步吧 🚶</div>';
+    return;
+  }
+  container.innerHTML = events.map(ev =>
+    '<div class="activity-item" onclick="openModal(\'modal-activity\')" style="cursor:pointer;">' +
+    '<span class="act-time">' + ev.time + '</span>' +
+    '<span class="act-name">' + ev.name + '</span>' +
+    '<span class="act-tag">' + ev.tag + '</span></div>'
+  ).join('');
+}
+
+// 初始化日期滚动和活动列表
+renderDateScroll();
+renderActivityList();
+
+// ===== 演出日历弹窗 =====
+let calYear = 2026, calMonth = 4; // 0-indexed, 4=5月
+let calSelectedDate = 21;
+
+function renderCalendar() {
+  const label = document.getElementById('cal-month-label');
+  label.textContent = calYear + '年' + (calMonth + 1) + '月';
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  // 空白填充
+  for (let i = 0; i < firstDay; i++) {
+    grid.innerHTML += '<div></div>';
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = (calMonth + 1) + '-' + d;
+    const hasEvent = activityByDate[key] && activityByDate[key].length > 0;
+    const isSel = (d === calSelectedDate);
+    const isPast = (calYear === 2026 && calMonth === 4 && d < 19);
+    let bg = '#fff';
+    let color = '#333';
+    let dot = '';
+    if (isSel) { bg = 'var(--green)'; color = '#fff'; }
+    else if (isPast) { color = '#ccc'; }
+    if (hasEvent && !isSel) { dot = '<div style="width:4px;height:4px;border-radius:50%;background:var(--green);margin:1px auto 0;"></div>'; }
+    else if (hasEvent && isSel) { dot = '<div style="width:4px;height:4px;border-radius:50%;background:#fff;margin:1px auto 0;"></div>'; }
+    grid.innerHTML += '<div onclick="selectCalDate(' + d + ')" style="text-align:center;padding:8px 0;border-radius:10px;background:' + bg + ';cursor:pointer;transition:.2s;' + (isPast ? 'opacity:.4;' : '') + '"><div style="font-size:14px;font-weight:' + (isSel ? '700' : '500') + ';color:' + color + ';">' + d + '</div>' + dot + '</div>';
+  }
+  // 更新下方演出列表
+  renderCalEvents(calSelectedDate);
+}
+
+function selectCalDate(d) {
+  calSelectedDate = d;
+  renderCalendar();
+}
+
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  calSelectedDate = 1;
+  renderCalendar();
+}
+
+function renderCalEvents(day) {
+  const title = document.getElementById('cal-event-title');
+  const container = document.getElementById('cal-events');
+  title.textContent = (calMonth + 1) + '月' + day + '日 演出安排';
+  const key = (calMonth + 1) + '-' + day;
+  const events = activityByDate[key];
+  if (!events || events.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:#aaa;font-size:13px;">该日期暂无演出安排</div>';
+    return;
+  }
+  container.innerHTML = events.map(ev =>
+    '<div style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8f8;border-radius:12px;cursor:pointer;" onclick="closeModal(\'modal-calendar\');openModal(\'modal-activity\')">' +
+    '<div style="width:48px;height:48px;border-radius:12px;background:' + ev.color + ';display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0;">' + ev.time + '</div>' +
+    '<div style="flex:1;"><div style="font-size:13px;font-weight:600;color:#2c2c2c;">' + ev.name + '</div><div style="font-size:11px;color:#888;margin-top:2px;">' + ev.tag + '</div></div>' +
+    '<span style="color:#ccc;font-size:16px;">›</span></div>'
+  ).join('');
+}
+
+// 打开日历弹窗时渲染
+const origOpenModal = openModal;
+openModal = function(id) {
+  origOpenModal(id);
+  if (id === 'modal-calendar') {
+    calYear = 2026; calMonth = 4; calSelectedDate = selectedDate.getDate();
+    renderCalendar();
+  }
+};
+
+// ===== 智能行程规划切换 =====
+const itineraryData = {
+  1: {
+    title: '📍 1天精华游推荐路线',
+    spots: [
+      {time:'08:30', name:'抵达龚滩古镇 · 入住民宿', emoji:'🏘️', desc:'抵达后前往预订民宿办理入住，推荐乌江崖居吊脚楼客栈，推窗即可赏乌江美景。放下行李稍作休息后开始游览。'},
+      {time:'09:30', name:'漫步西秦会馆 · 听历史讲解', emoji:'🏛️', desc:'始建于清乾隆年间的陕西商人会馆，现为古镇博物馆。展出300余件土家族历史文物，含清代商贸契约、老照片和族谱。建议游览30-45分钟。'},
+      {time:'11:00', name:'古码头拍照 · 乌江观景', emoji:'⛵', desc:'明代古码头是乌江水运枢纽，石阶保存完好。站在码头可远眺两岸悬崖峭壁，是摄影打卡的绝佳位置。'},
+      {time:'12:30', name:'品味本地美食', emoji:'🍜', desc:'推荐：龚滩老字号（芥菜豆腐¥18、土家腊肉¥38、乌江鱼¥58）。人均消费约¥45，味道地道分量足。'},
+      {time:'14:30', name:'非遗体验 · 苗绣/木雕', emoji:'🧵', desc:'在非遗体验馆选择苗绣（¥58/人）或木雕（¥68/人）课程，由传承人亲自教学，1.5小时完成可带走作品。'},
+      {time:'16:00', name:'吊脚楼群摄影打卡', emoji:'📸', desc:'沿江吊脚楼群200余栋，最佳拍摄点在半山观景台。傍晚光线柔和，可拍到金色夕阳与古建完美融合。'},
+      {time:'19:30', name:'乌江夜游灯光秀', emoji:'🌙', desc:'乘画舫夜游乌江，两岸灯光秀配合音乐，全程40分钟。门票¥168，含水上阳戏表演。建议提前15分钟到达码头。'}
+    ],
+    budget: '约 ¥350-500/人（含住宿/餐饮/体验/夜游）'
+  },
+  2: {
+    title: '📍 2天深度游推荐路线',
+    spots: [
+      {time:'D1 08:30', name:'抵达 · 入住 · 休整', emoji:'🏘️', desc:'上午抵达，入住悬崖院落民宿（推荐龚滩隐舍），院落私密性极佳，含早餐。安顿好后下午正式游览。'},
+      {time:'D1 14:00', name:'西秦会馆 + 冉家院子', emoji:'🏛️', desc:'下午深度游览两处古建筑群，冉家院子是土家族传统民居代表，院内保存清代木雕门窗。两处游览约2小时。'},
+      {time:'D1 16:30', name:'石板老街 · 非遗市集', emoji:'🛍️', desc:'逛石板老街，探访非遗文创小店，可购买苗绣绣片（¥50起）、手工陶器（¥30起）、土家织锦等伴手礼。'},
+      {time:'D1 19:30', name:'乌江夜游 · 灯光秀', emoji:'🌙', desc:'夜游乌江灯光秀（¥168），欣赏两岸吊脚楼群灯火辉煌的壮观景象。'},
+      {time:'D2 07:30', name:'乌江日出 · 晨间徒步', emoji:'🌅', desc:'早起在古码头看乌江日出，沿江边步道徒步约3公里，途经半边仓、永定碑等景点，全程约1.5小时。'},
+      {time:'D2 10:00', name:'摆手舞互动 + 面具阳戏', emoji:'💃', desc:'在码头广场学跳摆手舞（免费），下午在非遗小剧场观看面具阳戏表演（¥48），感受300年历史的傩戏艺术。'},
+      {time:'D2 14:00', name:'土陶体验 + 乌江鱼大餐', emoji:'🍲', desc:'下午在陶艺馆体验手工拉坯（¥38），作品可带走。晚餐一定要尝正宗乌江鱼，推荐"古镇渔家"的酸汤鱼。'},
+      {time:'D2 19:00', name:'篝火晚会 · 告别龚滩', emoji:'🔥', desc:'参加码头篝火晚会（免费），和土家族阿哥阿妹一起跳舞、唱山歌。结束2天的深度龚滩之旅。'}
+    ],
+    budget: '约 ¥700-1000/人（含2晚住宿/全部餐饮/体验/夜游）'
+  },
+  3: {
+    title: '📍 3天度假深度路线',
+    spots: [
+      {time:'D1 上午', name:'抵达龚滩 · 悬崖院落度假', emoji:'🏘️', desc:'入住龚滩隐舍悬崖院落（¥528/晚起），享受江景下午茶。上午自由活动，熟悉古镇环境。'},
+      {time:'D1 下午', name:'古镇全景游 · 18景点打卡', emoji:'🗺️', desc:'用手机打开AR导览，逐一打卡西秦会馆、古码头、吊脚楼群等18个核心景点。建议步行游览约3小时。'},
+      {time:'D1 晚上', name:'夜游乌江 · 品尝小吃', emoji:'🌙', desc:'乘画舫夜游（¥168），结束后逛夜市吃小吃（绿豆粉¥8、油茶汤¥5、炸土豆¥6）。'},
+      {time:'D2 上午', name:'非遗沉浸体验（上午场）', emoji:'🧵', desc:'苗绣课（¥58）+ 土陶课（¥38），深度体验两项非遗技艺。上午连上，中午在非遗馆旁用餐。'},
+      {time:'D2 下午', name:'乌江竹筏漂流 · 垂钓', emoji:'🛶', desc:'体验竹筏漂流（¥68/人），约1小时。之后可在江边租竿垂钓（免费，民宿提供渔具），享受慢生活。'},
+      {time:'D2 晚上', name:'面具阳戏 · 篝火晚会', emoji:'🎭', desc:'观看非遗面具阳戏（¥48），结束后参加码头篝火晚会。'},
+      {time:'D3 上午', name:'周边探索 · 桃花源', emoji:'🌺', desc:'乘车前往酉阳桃花源（距龚滩40分钟），游览陶渊明笔下的世外桃源，门票¥100。'},
+      {time:'D3 下午', name:'最后一次采购 · 返程', emoji:'🎁', desc:'回到古镇进行最后的购物：推荐购买土家腊肉（¥45/斤）、龚滩豆干（¥15/包）、手工苗绣。乘坐下午直通车返程。'}
+    ],
+    budget: '约 ¥1200-1800/人（含2晚住宿/全部餐饮/体验/门票/交通）'
+  }
+};
+
+let currentItin = 1;
+
+function switchItin(n) {
+  currentItin = n;
+  // 切换tab样式
+  document.querySelectorAll('#itin-tabs > div').forEach(el => {
+    const tabN = parseInt(el.getAttribute('data-itin'));
+    if (tabN === n) {
+      el.style.border = '2px solid var(--green)';
+      el.querySelector('div:last-child').style.color = 'var(--green)';
+      el.querySelector('div:last-child').style.fontWeight = '600';
+    } else {
+      el.style.border = '2px solid transparent';
+      el.querySelector('div:last-child').style.color = '#333';
+      el.querySelector('div:last-child').style.fontWeight = '400';
+    }
+  });
+  renderItinerary(n);
+}
+
+function renderItinerary(n) {
+  const data = itineraryData[n];
+  const container = document.getElementById('itin-content');
+  let html = '<div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:8px;">' + data.title + '</div>';
+  html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+  data.spots.forEach((spot, idx) => {
+    html += '<div onclick="openItinSpot(' + n + ',' + idx + ')" style="display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background .2s;" onmouseover="this.style.background=\'#e8f0ea\'" onmouseout="this.style.background=\'transparent\'">';
+    html += '<div style="min-width:56px;font-size:11px;color:var(--green);font-weight:700;padding-top:2px;">' + spot.time + '</div>';
+    html += '<div style="width:28px;height:28px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">' + spot.emoji + '</div>';
+    html += '<div style="flex:1;"><div style="font-size:12px;color:#2c2c2c;line-height:1.5;">' + spot.name + '</div></div>';
+    html += '<span style="color:#ccc;font-size:14px;padding-top:3px;">›</span>';
+    html += '</div>';
+    if (idx < data.spots.length - 1) {
+      html += '<div style="margin-left:78px;width:1px;height:6px;background:#e0e0e0;"></div>';
+    }
+  });
+  html += '</div>';
+  html += '<div style="margin-top:10px;background:#f0faf5;border-radius:8px;padding:10px;font-size:12px;color:#2d6a4f;line-height:1.6;">💰 预算参考：' + data.budget + '</div>';
+  container.innerHTML = html;
+}
+
+function openItinSpot(itinIdx, spotIdx) {
+  const spot = itineraryData[itinIdx].spots[spotIdx];
+  if (!spot) return;
+  document.getElementById('itin-spot-title').textContent = spot.emoji + ' ' + spot.name;
+  document.getElementById('itin-spot-body').innerHTML =
+    '<div style="font-size:12px;color:var(--green);font-weight:700;margin-bottom:6px;">⏰ ' + spot.time + '</div>' +
+    '<p style="font-size:13px;color:#555;line-height:1.8;">' + spot.desc + '</p>' +
+    '<div style="margin-top:12px;display:flex;gap:8px;">' +
+    '<button onclick="closeModal(\'modal-itin-spot\')" style="flex:1;background:var(--green);color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">我知道了</button>' +
+    '<button onclick="toggleItinFav(this)" style="background:#f5f5f5;color:#555;border:none;border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;">❤️ 收藏</button>' +
+    '</div>';
+  openModal('modal-itin-spot');
+}
+
+function toggleItinFav(btn) {
+  if (btn.textContent.includes('取消')) {
+    btn.textContent = '❤️ 收藏';
+    btn.style.background = '#f5f5f5';
+  } else {
+    btn.textContent = '✅ 已收藏';
+    btn.style.background = '#d8f3dc';
+  }
+}
+
+// 初始化行程
+renderItinerary(1);
+
+</script>
+</body>
+</html>
